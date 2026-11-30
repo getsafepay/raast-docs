@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Steps, Callout, CodeGroup } from '~/ui/components/Snippet'
+import RaastSandboxNotice from '/snippets/raast-sandbox-notice.mdx';
 
 Safepay Raast lets you orchestrate Request To Pay flows on behalf of your merchants. Follow this quickstart to get credentials, link a merchant, and send an RTP request.
 
@@ -19,8 +20,10 @@ Safepay Raast lets you orchestrate Request To Pay flows on behalf of your mercha
 
 | Environment | Base URL | Notes |
 | --- | --- | --- |
-| Sandbox | `https://dev.api.getsafepay.com/raastwire` | Use for integration testing. Data resets periodically. |
+| Sandbox | `https://dev.api.getsafepay.com/raastwire` | Credential and API setup only. Data resets periodically. |
 | Production | `https://api.getsafepay.com/raastwire` | Live traffic. Requests require enabled merchants and approved KYC/KYB. |
+
+<RaastSandboxNotice />
 
 <Steps>
   <Step title="Request an aggregator account">

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Steps, Callout } from '~/ui/components/Snippet'
+import RaastSandboxNotice from '/snippets/raast-sandbox-notice.mdx';
 
 Raast is Pakistan's instant payment network operated by the State Bank of Pakistan. Safepay Raast gives you an aggregator-grade API to onboard merchants, initiate payments, and move funds between bank accounts and mobile wallets.
 
@@ -46,8 +47,10 @@ Raast is Pakistan's instant payment network operated by the State Bank of Pakist
 
 | Environment | Base URL | Notes |
 | --- | --- | --- |
-| Sandbox | `https://dev.api.getsafepay.com/raastwire` | Use for integration testing. |
+| Sandbox | `https://dev.api.getsafepay.com/raastwire` | Credential and API setup only. |
 | Production | `https://api.getsafepay.com/raastwire` | Live traffic and real money movement. |
+
+<RaastSandboxNotice />
 
 <Callout type="info">All API paths are prefixed with `/v1/aggregators/{{aggregator_id}}/...`.</Callout>
 
