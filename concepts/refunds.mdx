@@ -4,10 +4,13 @@ description: 'Issue refunds for settled Raast payments.'
 ---
 
 import { Callout, CodeGroup } from '~/ui/components/Snippet'
+import RaastSandboxNotice from '/snippets/raast-sandbox-notice.mdx';
 
 Use refunds to return funds for payments that have reached `P_SETTLED`. Refund requests are idempotent and must reference the original payment token.
 
 <Callout type="warning">Create refunds only after the payment reaches `P_SETTLED`.</Callout>
+
+<RaastSandboxNotice />
 
 ## Create a refund
 
