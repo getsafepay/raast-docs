@@ -16,7 +16,7 @@ tags:
   - name: Batches
     description: Send payouts and track batches.
   - name: Transactions
-    description: See the result of each payout.
+    description: See the result of each transaction.
 
 paths:
   /client/passport/v1/token:
@@ -402,36 +402,36 @@ paths:
       summary: List Transactions
       operationId: listTransactions
       description: >-
-        The payouts in a batch, with each one's status. Each call gets the latest from NayaPay.
-        Without `sort_by`, payouts come in the order you sent them.
+        The transactions in a batch, with each one's status. Each call gets the latest from NayaPay.
+        Without `sort_by`, transactions come in the order you sent them.
       security:
         - secretKey: []
       parameters:
         - $ref: "#/components/parameters/BatchId"
         - name: status
           in: query
-          description: One payout status.
+          description: One transaction status.
           schema:
-            $ref: "#/components/schemas/PayoutStatus"
+            $ref: "#/components/schemas/TransactionStatus"
         - name: transaction_token
           in: query
           description: >-
-            Our payout id. Repeat for several values. With several of these id filters,
-            a payout must match all of them.
+            Our transaction id. Repeat for several values. With several of these id filters,
+            a transaction must match all of them.
           schema:
             $ref: "#/components/schemas/IdList"
           style: form
           explode: true
         - name: client_generated_id
           in: query
-          description: Your payout id (not the batch id). Repeat for several values.
+          description: Your transaction id (not the batch id). Repeat for several values.
           schema:
             $ref: "#/components/schemas/IdList"
           style: form
           explode: true
         - name: system_generated_id
           in: query
-          description: NayaPay's payout id. Repeat for several values.
+          description: NayaPay's transaction id. Repeat for several values.
           schema:
             $ref: "#/components/schemas/IdList"
           style: form
@@ -459,7 +459,7 @@ paths:
             minimum: 0
         - name: sort_by
           in: query
-          description: Payouts not processed yet always come last.
+          description: Transactions not processed yet always come last.
           schema:
             type: string
             enum: [processing_time]
@@ -472,21 +472,21 @@ paths:
         - $ref: "#/components/parameters/PageNumber"
         - name: page_size
           in: query
-          description: A batch has at most 100 payouts.
+          description: A batch has at most 100 transactions.
           schema:
             type: integer
             minimum: 1
             default: 20
       responses:
         "200":
-          description: One page of payouts.
+          description: One page of transactions.
           content:
             application/json:
               schema:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/PayoutList"
+                    $ref: "#/components/schemas/TransactionList"
               example:
                 data:
                   page_number: 1
@@ -722,7 +722,7 @@ components:
         `NEW`: received, not yet accepted by NayaPay. `UNDER_EXECUTION`: accepted, payouts in progress.
         `EXECUTED`: done; check each payout. `FAILED`: the batch failed.
 
-    PayoutStatus:
+    TransactionStatus:
       type: string
       enum: [PENDING, COMPLETED, FAILED]
       description: >-
@@ -851,7 +851,7 @@ components:
           type: string
           format: date-time
 
-    PayoutList:
+    TransactionList:
       type: object
       properties:
         page_number:
@@ -860,24 +860,24 @@ components:
           type: integer
         total_count:
           type: integer
-          description: All matching payouts, not just this page.
+          description: All matching transactions, not just this page.
         records:
           type: array
           items:
-            $ref: "#/components/schemas/Payout"
+            $ref: "#/components/schemas/Transaction"
 
-    Payout:
+    Transaction:
       type: object
       properties:
         transaction_token:
           type: string
-          description: Our id for the payout.
+          description: Our id for the transaction.
         system_generated_id:
           type: string
-          description: NayaPay's id. Empty if the payout was never sent.
+          description: NayaPay's id. Empty if the transaction was never sent.
         client_generated_id:
           type: string
-          description: Your id for the payout.
+          description: Your id for the transaction.
         recipient_det:
           type: object
           properties:
@@ -906,10 +906,10 @@ components:
         payment_desc:
           type: string
         status:
-          $ref: "#/components/schemas/PayoutStatus"
+          $ref: "#/components/schemas/TransactionStatus"
         failure_reason:
           type: string
-          description: Why the payout failed. Empty unless `FAILED`.
+          description: Why the transaction failed. Empty unless `FAILED`.
         processing_time:
           type: string
           description: When NayaPay processed it, RFC3339 in UTC. Empty until then.

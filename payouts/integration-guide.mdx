@@ -70,7 +70,7 @@ curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
 
 ## 2. Track it
 
-Call Get Batch every minute or two until the batch is `EXECUTED` or `FAILED`. Then call List Transactions for each payout's result. Both get the latest from NayaPay on every call.
+Call Get Batch every minute or two until the batch is `EXECUTED` or `FAILED`. Then call List Transactions for each transaction's result. Both get the latest from NayaPay on every call.
 
 ```bash
 curl https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12 \
@@ -87,7 +87,7 @@ curl "https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12/trans
 | `EXECUTED`        | Done. Check each payout.               |
 | `FAILED`          | The batch failed.                      |
 
-| Payout status | Meaning                              |
+| Transaction status | Meaning                              |
 | ------------- | ------------------------------------ |
 | `PENDING`     | Sent. Waiting for the result.        |
 | `COMPLETED`   | Paid.                                |
@@ -113,6 +113,6 @@ The reason is in `status.errors` (Check Account, Create Batch and any `401`) or 
 
 ## Good to know
 
-- In responses, a payout's `amount` is paisa as a string (`"150000"`). Batch totals in `financial_stats` are rupees as strings (`"1500.00"`).
+- In responses, a transaction's `amount` is paisa as a string (`"150000"`). Batch totals in `financial_stats` are rupees as strings (`"1500.00"`).
 - For several values in one filter, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values.
 - `page_number` starts at 1. `page_size` defaults to 20.
