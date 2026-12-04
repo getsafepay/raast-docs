@@ -69,10 +69,10 @@ curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
   }'
 ```
 
-- `amount` is in paisa: `150000` = Rs 1,500. Minimum `100` (Rs 1).
+- `amount` is in paisa. Minimum `100` (Rs 1).
 - Up to 100 transactions. Only `IBAN` and `PKR`.
 - `client_generated_id` must be unique: a batch's among your batches, a transaction's within its batch. Use letters, numbers, `-` and `_`.
-- `batch_name` (required), `batch_desc` and `payment_desc` take letters, numbers, spaces and `. _ - + * / = % ( )` only.
+- `batch_name` (required, up to 100 characters), `batch_desc` and `payment_desc` (up to 250 each) take letters, numbers, spaces and `. _ - + * / = % ( )` only.
 - We check every account first. A transaction with a bad account or field fails on its own; the rest are sent.
 - A large batch can take up to 3 minutes.
 - To check one account before paying, use Title Fetch.
@@ -131,5 +131,5 @@ Where the error message is:
 - Every amount is in paisa: `150000` is Rs 1,500.
 - In Execute Batch, send amounts as numbers: `150000`.
 - List Transactions and Get Batch return amounts as strings of digits: `"150000"`. Get Batch's counts are strings too: `"3"`.
-- For several values in one filter, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values.
-- `page_number` starts at 1. `page_size` defaults to 20.
+- To filter by several values, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values. On List Transactions, `status` takes one value.
+- `page_number` starts at 1. `page_size` defaults to 20, at most 100.
