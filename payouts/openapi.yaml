@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: >-
     Send money from your NayaPay business account to bank accounts (IBANs) in Pakistan,
-    in batches of up to 100 payouts. There is no sandbox: every payout moves real money.
+    in batches of up to 100 transactions. There is no sandbox: every transaction moves real money.
 servers:
   - url: https://api.getsafepay.com
     description: Production
@@ -14,7 +14,7 @@ tags:
   - name: Accounts
     description: Check a recipient's bank account.
   - name: Batches
-    description: Send payouts and track batches.
+    description: Send transactions and track batches.
   - name: Transactions
     description: See the result of each transaction.
 
@@ -115,10 +115,10 @@ paths:
       summary: Create Batch
       operationId: createBatch
       description: |
-        Creates a batch and sends its payouts right away. **This moves real money.**
+        Creates a batch and sends its transactions right away. **This moves real money.**
 
-        - Up to 100 payouts. `amount` is in paisa, at least `100` (Rs 1).
-        - Every account is checked first. A payout with a bad account or field is saved as `FAILED` with a `failure_reason`, and the rest are still sent.
+        - Up to 100 transactions. `amount` is in paisa, at least `100` (Rs 1).
+        - Every account is checked first. A transaction with a bad account or field is saved as `FAILED` with a `failure_reason`, and the rest are still sent.
         - `client_generated_id` is your idempotency key. Send the same body again and you get the same batch back. Nothing is paid twice.
         - A large batch can take up to 3 minutes. If the call times out, send the same body again.
       security:
@@ -165,7 +165,7 @@ paths:
                   message: success
         "400":
           description: >-
-            Invalid request, or no payout in it could be sent (the message lists each payout's reason).
+            Invalid request, or no transaction in it could be sent (the message lists each transaction's reason).
             Nothing was sent. Fix it and retry; you can reuse the same `client_generated_id`.
           content:
             application/json:
@@ -242,29 +242,29 @@ paths:
         - name: transaction_token
           in: query
           description: >-
-            Batches with a payout that has this `transaction_token`. With several payout filters,
-            one payout must match all of them.
+            Batches with a transaction that has this `transaction_token`. With several transaction filters,
+            one transaction must match all of them.
           schema:
             $ref: "#/components/schemas/IdList"
           style: form
           explode: true
         - name: transaction_client_generated_id
           in: query
-          description: Batches with a payout that has this `client_generated_id` (your payout id).
+          description: Batches with a transaction that has this `client_generated_id` (your transaction id).
           schema:
             $ref: "#/components/schemas/IdList"
           style: form
           explode: true
         - name: transaction_system_generated_id
           in: query
-          description: Batches with a payout that has this NayaPay id.
+          description: Batches with a transaction that has this NayaPay id.
           schema:
             $ref: "#/components/schemas/IdList"
           style: form
           explode: true
         - name: tranx_reference_no
           in: query
-          description: Batches with a payout that has this NayaPay reference.
+          description: Batches with a transaction that has this NayaPay reference.
           schema:
             $ref: "#/components/schemas/IdList"
           style: form
@@ -652,9 +652,9 @@ components:
           type: array
           minItems: 1
           maxItems: 100
-          description: The payouts.
+          description: The transactions.
           items:
-            $ref: "#/components/schemas/NewPayout"
+            $ref: "#/components/schemas/NewTransaction"
 
     NayaPayText100:
       type: string
@@ -662,14 +662,14 @@ components:
       pattern: '^[A-Za-z0-9 _\-+*/=%().]+$'
       description: Letters, numbers, spaces and `. _ - + * / = % ( )` only.
 
-    NewPayout:
+    NewTransaction:
       type: object
       required: [client_generated_id, recipient_det, amount_det]
       properties:
         client_generated_id:
           type: string
           maxLength: 255
-          description: Your id for this payout. Unique within the batch.
+          description: Your id for this transaction. Unique within the batch.
         recipient_det:
           type: object
           required: [acc_id, acc_type]
@@ -719,8 +719,8 @@ components:
       type: string
       enum: [NEW, UNDER_EXECUTION, EXECUTED, FAILED]
       description: >-
-        `NEW`: received, not yet accepted by NayaPay. `UNDER_EXECUTION`: accepted, payouts in progress.
-        `EXECUTED`: done; check each payout. `FAILED`: the batch failed.
+        `NEW`: received, not yet accepted by NayaPay. `UNDER_EXECUTION`: accepted, transactions in progress.
+        `EXECUTED`: done; check each transaction. `FAILED`: the batch failed.
 
     TransactionStatus:
       type: string
@@ -751,7 +751,7 @@ components:
           $ref: "#/components/schemas/BatchStatus"
         statistics:
           type: object
-          description: Payout counts, as strings.
+          description: Transaction counts, as strings.
           properties:
             total_tranx_processed:
               type: string
@@ -763,7 +763,7 @@ components:
               example: "1"
             total_failed:
               type: string
-              description: Not paid, including payouts that failed our checks.
+              description: Not paid, including transactions that failed our checks.
               example: "0"
         financial_stats:
           description: Totals from NayaPay. `null` until NayaPay reports them.
@@ -795,7 +795,7 @@ components:
       properties:
         total_records:
           type: string
-          description: Payouts sent to NayaPay, paid or not.
+          description: Transactions sent to NayaPay, paid or not.
         total_tranx_amount:
           type: string
         total_extra_amount:

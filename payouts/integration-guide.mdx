@@ -3,7 +3,7 @@ title: "Integration guide"
 description: "Send money to bank accounts in Pakistan, in batches."
 ---
 
-Send money from your NayaPay business account to any IBAN in Pakistan, up to 100 payouts per batch.
+Send money from your NayaPay business account to any IBAN in Pakistan, up to 100 transactions per batch.
 
 ## Onboarding
 
@@ -20,7 +20,7 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 
 - **Secret key.** Use the one on your Safepay dashboard. Keep it on your server.
 - **Base URL:** `https://api.getsafepay.com`
-- **No sandbox.** Every payout moves real money. Test with Rs 1 to your own account.
+- **No sandbox.** Every transaction moves real money. Test with Rs 1 to your own account.
 
 ## Authentication
 
@@ -61,10 +61,10 @@ curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
 ```
 
 - `amount` is in paisa: `150000` = Rs 1,500. Minimum `100` (Rs 1).
-- Up to 100 payouts. Only `IBAN` and `PKR`.
-- `client_generated_id` must be unique: a batch's among your batches, a payout's within its batch. Use letters, numbers, `-` and `_`.
+- Up to 100 transactions. Only `IBAN` and `PKR`.
+- `client_generated_id` must be unique: a batch's among your batches, a transaction's within its batch. Use letters, numbers, `-` and `_`.
 - `batch_name` (required), `batch_desc` and `payment_desc` take letters, numbers, spaces and `. _ - + * / = % ( )` only.
-- We check every account first. A payout with a bad account or field fails on its own; the rest are sent.
+- We check every account first. A transaction with a bad account or field fails on its own; the rest are sent.
 - A large batch can take up to 3 minutes.
 - To check one account before paying, use Check Account.
 
@@ -83,8 +83,8 @@ curl "https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12/trans
 | Batch status      | Meaning                                |
 | ----------------- | -------------------------------------- |
 | `NEW`             | Received, not yet accepted by NayaPay. |
-| `UNDER_EXECUTION` | Accepted. Payouts in progress.         |
-| `EXECUTED`        | Done. Check each payout.               |
+| `UNDER_EXECUTION` | Accepted. Transactions in progress.         |
+| `EXECUTED`        | Done. Check each transaction.               |
 | `FAILED`          | The batch failed.                      |
 
 | Transaction status | Meaning                              |
