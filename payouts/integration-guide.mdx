@@ -115,7 +115,7 @@ Where the error message is:
 |---|---|
 | Title Fetch, Execute Batch | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}` |
 | List Batches, Get Batch, List Transactions | `{"error": "<message>", "details": null}` |
-| Any endpoint, on `401` | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
+| Any endpoint, when the key or token is missing or wrong (`401`) | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
 
 ## Good to know
 
