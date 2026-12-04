@@ -68,7 +68,7 @@ curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
 - A large batch can take up to 3 minutes.
 - To check one account before paying, use Title Fetch.
 
-## 2. Track it
+## 2. Poll it
 
 Call Get Batch every minute or two until the batch is `EXECUTED` or `FAILED`. Then call List Transactions for each transaction's result. Both get the latest from NayaPay on every call.
 
@@ -93,7 +93,7 @@ curl "https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12/trans
 | `COMPLETED`   | Paid.                                |
 | `FAILED`      | Not paid. `failure_reason` says why. |
 
-List Batches shows each batch's status from its last Get Batch or List Transactions call.
+List Batches doesn't fetch the latest status. To get it, poll Get Batch or List Transactions.
 
 ## Errors and retries
 
@@ -109,10 +109,17 @@ List Batches shows each batch's status from its last Get Batch or List Transacti
 | `409`                 | The id was used with a different body.  | Use a new `client_generated_id`.      |
 | `500`, `503`, timeout | Temporary problem.                      | Send the same body again.             |
 
-The reason is in `status.errors` (Title Fetch, Execute Batch and any `401`) or in `error` (the other endpoints).
+Where the error message is:
+
+| Endpoint | Error body |
+|---|---|
+| Title Fetch, Execute Batch | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}` |
+| List Batches, Get Batch, List Transactions | `{"error": "<message>", "details": null}` |
+| Any endpoint, on `401` | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
 
 ## Good to know
 
-- In responses, a transaction's `amount` is paisa as a string (`"150000"`). Batch totals in `financial_stats` are rupees as strings (`"1500.00"`).
+- List Transactions returns `amount_det.amount` as a string in paisa: `"150000"` is Rs 1,500. In Execute Batch you send it as a number: `150000`.
+- Get Batch returns counts and amounts as strings. Amounts in `financial_stats` are in rupees: `"1500.00"` is Rs 1,500.
 - For several values in one filter, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values.
 - `page_number` starts at 1. `page_size` defaults to 20.
