@@ -26,7 +26,7 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 
 | Endpoints                                  | Header                                 |
 | ------------------------------------------ | -------------------------------------- |
-| Check Account, Create Batch                | `Authorization: Bearer <token>`        |
+| Title Fetch, Execute Batch                | `Authorization: Bearer <token>`        |
 | List Batches, Get Batch, List Transactions | `X-SFPY-MERCHANT-SECRET: <secret key>` |
 
 Get a token. It lasts 30 minutes.
@@ -40,7 +40,7 @@ curl -X POST https://api.getsafepay.com/client/passport/v1/token \
 { "data": "<token>" }
 ```
 
-## 1. Create a batch
+## 1. Execute a batch
 
 ```bash
 curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
@@ -66,7 +66,7 @@ curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
 - `batch_name` (required), `batch_desc` and `payment_desc` take letters, numbers, spaces and `. _ - + * / = % ( )` only.
 - We check every account first. A transaction with a bad account or field fails on its own; the rest are sent.
 - A large batch can take up to 3 minutes.
-- To check one account before paying, use Check Account.
+- To check one account before paying, use Title Fetch.
 
 ## 2. Track it
 
@@ -109,7 +109,7 @@ List Batches shows each batch's status from its last Get Batch or List Transacti
 | `409`                 | The id was used with a different body.  | Use a new `client_generated_id`.      |
 | `500`, `503`, timeout | Temporary problem.                      | Send the same body again.             |
 
-The reason is in `status.errors` (Check Account, Create Batch and any `401`) or in `error` (the other endpoints).
+The reason is in `status.errors` (Title Fetch, Execute Batch and any `401`) or in `error` (the other endpoints).
 
 ## Good to know
 

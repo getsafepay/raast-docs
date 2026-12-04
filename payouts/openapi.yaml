@@ -25,7 +25,7 @@ paths:
       summary: Get Token
       operationId: getToken
       description: >-
-        Returns a bearer token for Check Account and Create Batch. A token lasts 30 minutes.
+        Returns a bearer token for Title Fetch and Execute Batch. A token lasts 30 minutes.
         Call it from your server, since it needs your secret key.
       security:
         - secretKey: []
@@ -48,11 +48,11 @@ paths:
   /order/v1/nayapay/title-fetch:
     post:
       tags: [Accounts]
-      summary: Check Account
-      operationId: checkAccount
+      summary: Title Fetch
+      operationId: titleFetch
       description: >-
         Looks up an IBAN and returns the account holder's name and bank. Optional:
-        Create Batch checks every account itself.
+        Execute Batch checks every account itself.
       security:
         - bearerToken: []
       requestBody:
@@ -112,8 +112,8 @@ paths:
   /order/v1/nayapay/batches:
     post:
       tags: [Batches]
-      summary: Create Batch
-      operationId: createBatch
+      summary: Execute Batch
+      operationId: executeBatch
       description: |
         Creates a batch and sends its transactions right away. **This moves real money.**
 
@@ -933,7 +933,7 @@ components:
 
     WriteError:
       type: object
-      description: Error body for Check Account and Create Batch.
+      description: Error body for Title Fetch and Execute Batch.
       properties:
         data:
           type: "null"
