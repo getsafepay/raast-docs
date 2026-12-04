@@ -23,14 +23,22 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 - **Base URL:** `https://api.getsafepay.com`
 - **No sandbox.** Every transaction moves real money. Test with Rs 1 to your own account.
 
+## Endpoints
+
+| Endpoint | Method and path | Header |
+|---|---|---|
+| Get Token | `POST /client/passport/v1/token` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+| Title Fetch | `POST /order/v1/nayapay/title-fetch` | `Authorization: Bearer <token>` |
+| Execute Batch | `POST /order/v1/nayapay/batches` | `Authorization: Bearer <token>` |
+| List Batches | `GET /client/v1/nayapay/batches` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+| Get Batch | `GET /client/v1/nayapay/batches/{batch_id}` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+| List Transactions | `GET /client/v1/nayapay/batches/{batch_id}/transactions` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+
+`{batch_id}` is your batch's `client_generated_id`.
+
 ## Authentication
 
-| Endpoints                                  | Header                                 |
-| ------------------------------------------ | -------------------------------------- |
-| Title Fetch, Execute Batch                 | `Authorization: Bearer <token>`        |
-| List Batches, Get Batch, List Transactions | `X-SFPY-MERCHANT-SECRET: <secret key>` |
-
-Get a token. It lasts 30 minutes.
+Title Fetch and Execute Batch need a bearer token. Get one with Get Token. It lasts 30 minutes.
 
 ```bash
 curl -X POST https://api.getsafepay.com/client/passport/v1/token \
