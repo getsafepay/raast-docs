@@ -1,22 +1,32 @@
 ---
-title: 'Integration guide'
-description: 'Send money to bank accounts in Pakistan, in batches.'
+title: "Integration guide"
+description: "Send money to bank accounts in Pakistan, in batches."
 ---
 
 Send money from your NayaPay business account to any IBAN in Pakistan, up to 100 payouts per batch.
 
+## Onboarding
+
+1. **Connect your NayaPay account.** Payouts are sent from your own NayaPay business account. NayaPay gives you these API credentials:
+   - Client ID
+   - Client secret
+   - HMAC secret
+
+   Share them with Safepay securely. We store them encrypted and onboard you as a merchant, and then you can use this API.
+2. **Add funds.** Your NayaPay business account is a bank account. Add money through the settlement of payments you collect with Safepay, or by transfer from another account. Then you can pay it out to your recipients.
+3. **Payouts are one-way.** Money only goes out from your own NayaPay business account, the one you connected. We can't move money out of anyone else's account.
+
 ## Before you start
 
-- **NayaPay business account.** Open one, then ask Safepay to set it up for payouts.
 - **Secret key.** Use the one on your Safepay dashboard. Keep it on your server.
 - **Base URL:** `https://api.getsafepay.com`
 - **No sandbox.** Every payout moves real money. Test with Rs 1 to your own account.
 
 ## Authentication
 
-| Endpoints | Header |
-|---|---|
-| Check Account, Create Batch | `Authorization: Bearer <token>` |
+| Endpoints                                  | Header                                 |
+| ------------------------------------------ | -------------------------------------- |
+| Check Account, Create Batch                | `Authorization: Bearer <token>`        |
 | List Batches, Get Batch, List Transactions | `X-SFPY-MERCHANT-SECRET: <secret key>` |
 
 Get a token. It lasts 30 minutes.
@@ -70,18 +80,18 @@ curl "https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12/trans
   -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
 ```
 
-| Batch status | Meaning |
-|---|---|
-| `NEW` | Received, not yet accepted by NayaPay. |
-| `UNDER_EXECUTION` | Accepted. Payouts in progress. |
-| `EXECUTED` | Done. Check each payout. |
-| `FAILED` | The batch failed. |
+| Batch status      | Meaning                                |
+| ----------------- | -------------------------------------- |
+| `NEW`             | Received, not yet accepted by NayaPay. |
+| `UNDER_EXECUTION` | Accepted. Payouts in progress.         |
+| `EXECUTED`        | Done. Check each payout.               |
+| `FAILED`          | The batch failed.                      |
 
-| Payout status | Meaning |
-|---|---|
-| `PENDING` | Sent. Waiting for the result. |
-| `COMPLETED` | Paid. |
-| `FAILED` | Not paid. `failure_reason` says why. |
+| Payout status | Meaning                              |
+| ------------- | ------------------------------------ |
+| `PENDING`     | Sent. Waiting for the result.        |
+| `COMPLETED`   | Paid.                                |
+| `FAILED`      | Not paid. `failure_reason` says why. |
 
 List Batches shows each batch's status from its last Get Batch or List Transactions call.
 
@@ -89,15 +99,15 @@ List Batches shows each batch's status from its last Get Batch or List Transacti
 
 `client_generated_id` is your idempotency key. Sending the same body again never pays twice, and returns the batch if it was created.
 
-| Code | Meaning | Do this |
-|---|---|---|
-| `400` | Invalid request. Nothing was sent. | Fix it and send it again. |
-| `401` | Missing or invalid secret key or token. | Check the header, or get a new token. |
-| `403` | Your account isn't set up for payouts. | Contact Safepay. |
-| `404` | No batch with this id. | Check the id. |
-| `409` | The batch is still being processed. | Send the same body in a minute. |
-| `409` | The id was used with a different body. | Use a new `client_generated_id`. |
-| `500`, `503`, timeout | Temporary problem. | Send the same body again. |
+| Code                  | Meaning                                 | Do this                               |
+| --------------------- | --------------------------------------- | ------------------------------------- |
+| `400`                 | Invalid request. Nothing was sent.      | Fix it and send it again.             |
+| `401`                 | Missing or invalid secret key or token. | Check the header, or get a new token. |
+| `403`                 | Your account isn't set up for payouts.  | Contact Safepay.                      |
+| `404`                 | No batch with this id.                  | Check the id.                         |
+| `409`                 | The batch is still being processed.     | Send the same body in a minute.       |
+| `409`                 | The id was used with a different body.  | Use a new `client_generated_id`.      |
+| `500`, `503`, timeout | Temporary problem.                      | Send the same body again.             |
 
 The reason is in `status.errors` (Check Account, Create Batch and any `401`) or in `error` (the other endpoints).
 
