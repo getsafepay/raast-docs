@@ -13,6 +13,7 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
    - HMAC secret
 
    Share them with Safepay securely. We store them encrypted and onboard you as a merchant, and then you can use this API.
+
 2. **Add funds.** Your NayaPay business account is a bank account. Add money through the settlement of payments you collect with Safepay, or by transfer from another account. Then you can pay it out to your recipients.
 3. **Payouts are one-way.** Money only goes out from your own NayaPay business account, the one you connected. We can't move money out of anyone else's account.
 
@@ -26,7 +27,7 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 
 | Endpoints                                  | Header                                 |
 | ------------------------------------------ | -------------------------------------- |
-| Title Fetch, Execute Batch                | `Authorization: Bearer <token>`        |
+| Title Fetch, Execute Batch                 | `Authorization: Bearer <token>`        |
 | List Batches, Get Batch, List Transactions | `X-SFPY-MERCHANT-SECRET: <secret key>` |
 
 Get a token. It lasts 30 minutes.
@@ -83,38 +84,38 @@ curl "https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12/trans
 | Batch status      | Meaning                                |
 | ----------------- | -------------------------------------- |
 | `NEW`             | Received, not yet accepted by NayaPay. |
-| `UNDER_EXECUTION` | Accepted. Transactions in progress.         |
-| `EXECUTED`        | Done. Check each transaction.               |
+| `UNDER_EXECUTION` | Accepted. Transactions in progress.    |
+| `EXECUTED`        | Done. Check each transaction.          |
 | `FAILED`          | The batch failed.                      |
 
 | Transaction status | Meaning                              |
-| ------------- | ------------------------------------ |
-| `PENDING`     | Sent. Waiting for the result.        |
-| `COMPLETED`   | Paid.                                |
-| `FAILED`      | Not paid. `failure_reason` says why. |
+| ------------------ | ------------------------------------ |
+| `PENDING`          | Sent. Waiting for the result.        |
+| `COMPLETED`        | Paid.                                |
+| `FAILED`           | Not paid. `failure_reason` says why. |
 
-List Batches doesn't fetch the latest status. To get it, poll Get Batch or List Transactions.
+For now, List Batches doesn't fetch the latest status. To get it, poll Get Batch or List Transactions.
 
 ## Errors and retries
 
 `client_generated_id` is your idempotency key. Sending the same body again never pays twice, and returns the batch if it was created.
 
-| Code                  | Meaning                                 | Do this                               |
-| --------------------- | --------------------------------------- | ------------------------------------- |
-| `400`                 | Invalid request. Nothing was sent.      | Fix it and send it again.             |
-| `401`                 | Missing or invalid secret key or token. | Check the header, or get a new token. |
-| `403`                 | Your account isn't set up for payouts.  | Contact Safepay.                      |
-| `404`                 | No batch with this id.                  | Check the id.                         |
-| `409`                 | The batch is still being processed.     | Send the same body in a minute.       |
-| `409`                 | The id was used with a different body.  | Use a new `client_generated_id`.      |
-| `500`, `503`, timeout | Temporary problem.                      | Send the same body again.             |
+| Code                  | Meaning                                               | Do this                               |
+| --------------------- | ----------------------------------------------------- | ------------------------------------- |
+| `400`                 | Invalid request. For Execute Batch, nothing was sent. | Fix it and send it again.             |
+| `401`                 | Missing or invalid secret key or token.               | Check the header, or get a new token. |
+| `403`                 | Your account isn't set up for payouts.                | Contact Safepay.                      |
+| `404`                 | No batch with this id.                                | Check the id.                         |
+| `409`                 | The batch is still being processed.                   | Send the same body in a minute.       |
+| `409`                 | The id was used with a different body.                | Use a new `client_generated_id`.      |
+| `500`, `503`, timeout | Temporary problem.                                    | Retry the same request.               |
 
 Where the error message is:
 
-| Endpoint | Error body |
-|---|---|
-| Title Fetch, Execute Batch | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}` |
-| List Batches, Get Batch, List Transactions | `{"error": "<message>", "details": null}` |
+| Endpoint                                                        | Error body                                                                 |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Title Fetch, Execute Batch                                      | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}`   |
+| List Batches, Get Batch, List Transactions                      | `{"error": "<message>", "details": null}`                                  |
 | Any endpoint, when the key or token is missing or wrong (`401`) | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
 
 ## Good to know

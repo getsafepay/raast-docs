@@ -101,7 +101,16 @@ paths:
         "401":
           $ref: "#/components/responses/AuthError"
         "403":
-          $ref: "#/components/responses/WriteForbidden"
+          description: Your account isn't set up for payouts yet. Contact Safepay.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WriteError"
+              example:
+                data: null
+                status:
+                  errors: ["nayapay title fetch: merchant not onboarded"]
+                  message: fail
         "503":
           description: NayaPay is unavailable. Try again later.
           content:
@@ -143,7 +152,7 @@ paths:
                   payment_desc: Salary
       responses:
         "200":
-          description: The batch was accepted. Track it with Get Batch.
+          description: The batch was accepted. Poll it with Get Batch.
           content:
             application/json:
               schema:
@@ -217,8 +226,8 @@ paths:
       summary: List Batches
       operationId: listBatches
       description: >-
-        Your batches, newest first. A batch's status here is from the last time it was read
-        with Get Batch or List Transactions. Call Get Batch for the latest.
+        Your batches, newest first. For now, List Batches doesn't fetch the latest status.
+        To get it, poll Get Batch or List Transactions.
       security:
         - secretKey: []
       parameters:
@@ -567,7 +576,7 @@ components:
             $ref: "#/components/schemas/AuthError"
           example:
             status:
-              errors: ["unauthorized"]
+              errors: ["unauthorized", "<message>"]
               message: fail
     WriteForbidden:
       description: Your account isn't set up for payouts yet. Contact Safepay.
@@ -642,7 +651,10 @@ components:
             Your unique id for this batch, and its idempotency key. It goes in URLs,
             so use letters, numbers, `-` and `_`.
         batch_name:
-          $ref: "#/components/schemas/NayaPayText100"
+          type: string
+          maxLength: 100
+          pattern: '^[A-Za-z0-9 _\-+*/=%().]+$'
+          description: Letters, numbers, spaces and `. _ - + * / = % ( )` only.
         batch_desc:
           type: string
           maxLength: 250
@@ -655,12 +667,6 @@ components:
           description: The transactions.
           items:
             $ref: "#/components/schemas/NewTransaction"
-
-    NayaPayText100:
-      type: string
-      maxLength: 100
-      pattern: '^[A-Za-z0-9 _\-+*/=%().]+$'
-      description: Letters, numbers, spaces and `. _ - + * / = % ( )` only.
 
     NewTransaction:
       type: object
