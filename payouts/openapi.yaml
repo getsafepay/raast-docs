@@ -373,21 +373,21 @@ paths:
                   financial_stats:
                     overall_stats:
                       total_records: "1"
-                      total_tranx_amount: "1500.00"
-                      total_extra_amount: "0.00"
+                      total_tranx_amount: "150000"
+                      total_extra_amount: "0"
                       total_successful_records: "1"
-                      total_successful_tranx_amount: "1500.00"
+                      total_successful_tranx_amount: "150000"
                       total_under_confirmation_records: "0"
-                      total_under_confirmation_tranx_amount: "0.00"
+                      total_under_confirmation_tranx_amount: "0"
                     nayapay_channel_stats: null
                     raast_channel_stats:
                       total_records: "1"
-                      total_tranx_amount: "1500.00"
-                      total_extra_amount: "0.00"
+                      total_tranx_amount: "150000"
+                      total_extra_amount: "0"
                       total_successful_records: "1"
-                      total_successful_tranx_amount: "1500.00"
+                      total_successful_tranx_amount: "150000"
                       total_under_confirmation_records: "0"
-                      total_under_confirmation_tranx_amount: "0.00"
+                      total_under_confirmation_tranx_amount: "0"
                     onelink_channel_stats: null
         "401":
           $ref: "#/components/responses/AuthError"
@@ -791,7 +791,7 @@ components:
 
     ChannelStats:
       type: object
-      description: Counts and rupee amounts, as strings. Amounts are in rupees, e.g. `"1500.75"`.
+      description: Counts and amounts, as strings of digits. Amounts are in paisa, e.g. `"150075"` is Rs 1,500.75.
       properties:
         total_records:
           type: string

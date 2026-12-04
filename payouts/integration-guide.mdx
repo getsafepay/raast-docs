@@ -119,7 +119,8 @@ Where the error message is:
 
 ## Good to know
 
-- List Transactions returns `amount_det.amount` as a string in paisa: `"150000"` is Rs 1,500. In Execute Batch you send it as a number: `150000`.
-- Get Batch returns counts and amounts as strings. Amounts in `financial_stats` are in rupees: `"1500.00"` is Rs 1,500.
+- Every amount is in paisa: `150000` is Rs 1,500.
+- In Execute Batch, send amounts as numbers: `150000`.
+- List Transactions and Get Batch return amounts as strings of digits: `"150000"`. Get Batch's counts are strings too: `"3"`.
 - For several values in one filter, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values.
 - `page_number` starts at 1. `page_size` defaults to 20.
