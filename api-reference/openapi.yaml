@@ -1556,12 +1556,525 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+
+  /order/v1/nayapay/title-fetch:
+    servers:
+      - url: https://api.getsafepay.com
+    post:
+      tags:
+        - Payouts
+      summary: Title Fetch
+      operationId: titleFetch
+      description: >-
+        Looks up an IBAN and returns the account holder's name and bank. Optional:
+        Execute Batch checks every account itself.
+      security:
+        - merchantSecretKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutAccountCheck"
+            example:
+              acc_id: PK71NAYA1234503328211332
+              acc_type: IBAN
+      responses:
+        "200":
+          description: The account.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PayoutAccount"
+                  status:
+                    $ref: "#/components/schemas/PayoutResponseStatus"
+              example:
+                data:
+                  acc_id: PK71NAYA1234503328211332
+                  acc_type: IBAN
+                  acc_title: MUHAMMAD ALI
+                  bank_code: NAYA
+                  bank_name: NayaPay
+                  tranx_purpose: "9991"
+                status:
+                  errors: []
+                  message: success
+        "400":
+          description: Invalid request, or the account doesn't exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutWriteError"
+              example:
+                data: null
+                status:
+                  errors: ["nayapay title fetch: acc_type: must be one of [IBAN]."]
+                  message: fail
+        "401":
+          $ref: "#/components/responses/PayoutAuthError"
+        "403":
+          description: Your account isn't set up for payouts yet. Contact Safepay.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutWriteError"
+              example:
+                data: null
+                status:
+                  errors: ["nayapay title fetch: merchant not onboarded"]
+                  message: fail
+        "503":
+          description: NayaPay is unavailable. Try again later.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutWriteError"
+
+  /order/v1/nayapay/batches:
+    servers:
+      - url: https://api.getsafepay.com
+    post:
+      tags:
+        - Payouts
+      summary: Execute Batch
+      operationId: executeBatch
+      description: |
+        Creates a batch and sends its transactions right away. **This moves real money.**
+
+        - Up to 100 transactions. `amount` is in paisa, at least `100` (Rs 1).
+        - Every account is checked first. A transaction with a bad account or field is saved as `FAILED` with a `failure_reason`, and the rest are still sent.
+        - `client_generated_id` is your idempotency key. Send the same body again and you get the same batch back. Nothing is paid twice.
+        - A large batch can take up to 3 minutes. If the call times out, send the same body again.
+      security:
+        - merchantSecretKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayoutNewBatch"
+            example:
+              client_generated_id: payroll-2026-12
+              batch_name: December payroll
+              records:
+                - client_generated_id: emp-001
+                  recipient_det:
+                    acc_id: PK71NAYA1234503328211332
+                    acc_type: IBAN
+                  amount_det:
+                    currency: PKR
+                    amount: 150000
+                  payment_desc: Salary
+      responses:
+        "200":
+          description: The batch was accepted. Poll it with Get Batch.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PayoutCreatedBatch"
+                  status:
+                    $ref: "#/components/schemas/PayoutResponseStatus"
+              example:
+                data:
+                  batch_token: batch_5f2b1c9e-7a34-4d1b-9c0e-2a6f8e3d1b47
+                  system_generated_id: 66f1c2a9b4e7d3a1c5b8e2f0
+                  client_generated_id: payroll-2026-12
+                  batch_name: December payroll
+                  batch_status: UNDER_EXECUTION
+                status:
+                  errors: []
+                  message: success
+        "400":
+          description: >-
+            Invalid request, or no transaction in it could be sent (the message lists each transaction's reason).
+            Nothing was sent. Fix it and retry; you can reuse the same `client_generated_id`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutWriteError"
+              example:
+                data: null
+                status:
+                  errors: ["nayapay execute batch: records: must contain between 1 and 100 records."]
+                  message: fail
+        "401":
+          $ref: "#/components/responses/PayoutAuthError"
+        "403":
+          $ref: "#/components/responses/PayoutWriteForbidden"
+        "409":
+          description: >-
+            This `client_generated_id` was already used with a different body (use a new id),
+            or the batch is still being processed (send the same body again in a minute).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutWriteError"
+              example:
+                data: null
+                status:
+                  errors: ["nayapay execute batch: idempotency key already used with a different payload"]
+                  message: fail
+        "500":
+          description: Unexpected error. Send the same body again.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutWriteError"
+        "503":
+          description: Accounts can't be checked or NayaPay is unavailable. Send the same body again.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutWriteError"
+              example:
+                data: null
+                status:
+                  errors: ["nayapay execute batch: recipient account verification is temporarily unavailable, please retry"]
+                  message: fail
+
+  /client/v1/nayapay/batches:
+    servers:
+      - url: https://api.getsafepay.com
+    get:
+      tags:
+        - Payouts
+      summary: List Batches
+      operationId: listBatches
+      description: >-
+        Your batches, newest first. For now, List Batches doesn't fetch the latest status.
+        To get it, poll Get Batch or List Transactions.
+      security:
+        - merchantSecretKey: []
+      parameters:
+        - name: status
+          in: query
+          description: Batch status. Repeat for several values, e.g. `status=EXECUTED&status=FAILED`.
+          schema:
+            type: array
+            maxItems: 10
+            items:
+              $ref: "#/components/schemas/PayoutBatchStatus"
+          style: form
+          explode: true
+        - name: client_generated_id
+          in: query
+          description: Your batch id. Repeat for several values.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: transaction_token
+          in: query
+          description: >-
+            Batches with a transaction that has this `transaction_token`. With several transaction filters,
+            one transaction must match all of them.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: transaction_client_generated_id
+          in: query
+          description: Batches with a transaction that has this `client_generated_id` (your transaction id).
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: transaction_system_generated_id
+          in: query
+          description: Batches with a transaction that has this NayaPay id.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: tranx_reference_no
+          in: query
+          description: Batches with a transaction that has this NayaPay reference.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: created_from
+          in: query
+          description: Created at or after this time. RFC3339, e.g. `2026-12-01T00:00:00Z`.
+          schema:
+            type: string
+            format: date-time
+        - name: created_to
+          in: query
+          description: Created before this time. RFC3339. Must be after `created_from`.
+          schema:
+            type: string
+            format: date-time
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [created_at, status]
+            default: created_at
+        - name: sort_dir
+          in: query
+          schema:
+            type: string
+            enum: [desc, asc]
+            default: desc
+        - $ref: "#/components/parameters/PayoutPageNumber"
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: One page of batches.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PayoutBatchList"
+              example:
+                data:
+                  page_number: 1
+                  page_size: 20
+                  total_count: 1
+                  batches:
+                    - batch_token: batch_5f2b1c9e-7a34-4d1b-9c0e-2a6f8e3d1b47
+                      merchant_token: merch_0b7e4f2a-91c3-4d58-a6e0-3c2f1b9d8e74
+                      client_generated_id: payroll-2026-12
+                      system_generated_id: 66f1c2a9b4e7d3a1c5b8e2f0
+                      batch_name: December payroll
+                      status: EXECUTED
+                      created_at: "2026-12-04T10:15:02Z"
+                      updated_at: "2026-12-04T10:21:40Z"
+        "400":
+          description: Invalid filter, sort or paging. The message says which.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutReadError"
+              example:
+                error: "page_size: must be between 1 and 100."
+                details: null
+        "401":
+          $ref: "#/components/responses/PayoutAuthError"
+        "403":
+          $ref: "#/components/responses/PayoutReadForbidden"
+
+  /client/v1/nayapay/batches/{batch_id}:
+    servers:
+      - url: https://api.getsafepay.com
+    get:
+      tags:
+        - Payouts
+      summary: Get Batch
+      operationId: getBatch
+      description: A batch's status and totals. Each call gets the latest from NayaPay.
+      security:
+        - merchantSecretKey: []
+      parameters:
+        - $ref: "#/components/parameters/PayoutBatchId"
+      responses:
+        "200":
+          description: The batch.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PayoutBatch"
+              example:
+                data:
+                  token: batch_5f2b1c9e-7a34-4d1b-9c0e-2a6f8e3d1b47
+                  client_generated_id: payroll-2026-12
+                  system_generated_id: 66f1c2a9b4e7d3a1c5b8e2f0
+                  batch_name: December payroll
+                  status: EXECUTED
+                  statistics:
+                    total_tranx_processed: "1"
+                    total_successfully_processed: "1"
+                    total_failed: "0"
+                  financial_stats:
+                    overall_stats:
+                      total_records: "1"
+                      total_tranx_amount: "150000"
+                      total_extra_amount: "0"
+                      total_successful_records: "1"
+                      total_successful_tranx_amount: "150000"
+                      total_under_confirmation_records: "0"
+                      total_under_confirmation_tranx_amount: "0"
+                    nayapay_channel_stats: null
+                    raast_channel_stats:
+                      total_records: "1"
+                      total_tranx_amount: "150000"
+                      total_extra_amount: "0"
+                      total_successful_records: "1"
+                      total_successful_tranx_amount: "150000"
+                      total_under_confirmation_records: "0"
+                      total_under_confirmation_tranx_amount: "0"
+                    onelink_channel_stats: null
+        "401":
+          $ref: "#/components/responses/PayoutAuthError"
+        "403":
+          $ref: "#/components/responses/PayoutReadForbidden"
+        "404":
+          $ref: "#/components/responses/PayoutBatchNotFound"
+
+  /client/v1/nayapay/batches/{batch_id}/transactions:
+    servers:
+      - url: https://api.getsafepay.com
+    get:
+      tags:
+        - Payouts
+      summary: List Transactions
+      operationId: listTransactions
+      description: >-
+        The transactions in a batch, with each one's status. Each call gets the latest from NayaPay.
+        Without `sort_by`, transactions come in the order you sent them.
+      security:
+        - merchantSecretKey: []
+      parameters:
+        - $ref: "#/components/parameters/PayoutBatchId"
+        - name: status
+          in: query
+          description: One transaction status.
+          schema:
+            $ref: "#/components/schemas/PayoutTransactionStatus"
+        - name: transaction_token
+          in: query
+          description: >-
+            Our transaction id. Repeat for several values. With several of these id filters,
+            a transaction must match all of them.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: client_generated_id
+          in: query
+          description: Your transaction id (not the batch id). Repeat for several values.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: system_generated_id
+          in: query
+          description: NayaPay's transaction id. Repeat for several values.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: tranx_reference_no
+          in: query
+          description: NayaPay's reference. Repeat for several values.
+          schema:
+            $ref: "#/components/schemas/PayoutIdList"
+          style: form
+          explode: true
+        - name: min_amount
+          in: query
+          description: Lowest amount, in paisa, included. `0` or empty means no limit.
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+        - name: max_amount
+          in: query
+          description: Highest amount, in paisa, included. `0` or empty means no limit. Can't be below `min_amount`.
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+        - name: sort_by
+          in: query
+          description: Transactions not processed yet always come last.
+          schema:
+            type: string
+            enum: [processing_time]
+        - name: sort_dir
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - $ref: "#/components/parameters/PayoutPageNumber"
+        - name: page_size
+          in: query
+          description: A batch has at most 100 transactions.
+          schema:
+            type: integer
+            minimum: 1
+            default: 20
+      responses:
+        "200":
+          description: One page of transactions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PayoutTransactionList"
+              example:
+                data:
+                  page_number: 1
+                  page_size: 20
+                  total_count: 1
+                  records:
+                    - transaction_token: txn_8c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+                      system_generated_id: 66f1c2b0e4a7d3a1c5b8e2f1
+                      client_generated_id: emp-001
+                      recipient_det:
+                        acc_id: PK71NAYA1234503328211332
+                        acc_type: IBAN
+                        acc_title: MUHAMMAD ALI
+                        bank_code: NAYA
+                        bank_name: NayaPay
+                      amount_det:
+                        currency: PKR
+                        amount: "150000"
+                      tranx_purpose: "9991"
+                      payment_desc: Salary
+                      status: COMPLETED
+                      failure_reason: ""
+                      processing_time: "2026-12-04T10:16:31Z"
+                      tranx_reference_no: "4829173650"
+                      created_at: "2026-12-04T10:15:02Z"
+        "400":
+          description: Invalid filter, sort or paging. The message says which.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutReadError"
+              example:
+                error: "status must be PENDING, COMPLETED or FAILED"
+                details: null
+        "401":
+          $ref: "#/components/responses/PayoutAuthError"
+        "403":
+          $ref: "#/components/responses/PayoutReadForbidden"
+        "404":
+          $ref: "#/components/responses/PayoutBatchNotFound"
 components:
   securitySchemes:
     apiKey:
       type: apiKey
       name: X-SFPY-AGGREGATOR-SECRET-KEY
       in: header
+
+    merchantSecretKey:
+      type: apiKey
+      in: header
+      name: X-SFPY-MERCHANT-SECRET
+      description: Your Safepay secret key, from your dashboard. It's for server-to-server calls, so keep it on your server, never in a browser or app.
   headers:
     ContentLengthHeader:
       schema:
@@ -2106,6 +2619,23 @@ components:
           pattern: '^whd_'
         example:
           - whd_f35737a8-60d0-4d62-8259-9cade007570a
+
+    PayoutBatchId:
+      name: batch_id
+      in: path
+      required: true
+      description: Your batch's `client_generated_id`.
+      schema:
+        type: string
+      example: payroll-2026-12
+    PayoutPageNumber:
+      name: page_number
+      in: query
+      description: Starts at 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
   schemas:
     CreateRtpBase:
       type: object
@@ -3813,6 +4343,378 @@ components:
           type: integer
           example: 1
 
+
+    PayoutAccountCheck:
+      type: object
+      required: [acc_id, acc_type]
+      properties:
+        acc_id:
+          type: string
+          description: The IBAN. Spaces are removed.
+          example: PK71NAYA1234503328211332
+        acc_type:
+          type: string
+          enum: [IBAN]
+
+    PayoutAccount:
+      type: object
+      properties:
+        acc_id:
+          type: string
+        acc_type:
+          type: string
+        acc_title:
+          type: string
+          description: The account holder's name.
+        bank_code:
+          type: string
+          description: 4-letter bank code.
+        bank_name:
+          type: string
+        tranx_purpose:
+          type: string
+          description: Payment purpose code. Always `9991`.
+
+    PayoutNewBatch:
+      type: object
+      required: [client_generated_id, batch_name, records]
+      properties:
+        client_generated_id:
+          type: string
+          maxLength: 255
+          description: >-
+            Your unique id for this batch, and its idempotency key. It goes in URLs,
+            so use letters, numbers, `-` and `_`.
+        batch_name:
+          type: string
+          maxLength: 100
+          pattern: '^[A-Za-z0-9 _\-+*/=%().]+$'
+          description: Letters, numbers, spaces and `. _ - + * / = % ( )` only.
+        batch_desc:
+          type: string
+          maxLength: 250
+          pattern: '^[A-Za-z0-9 _\-+*/=%().]+$'
+          description: Optional. Letters, numbers, spaces and `. _ - + * / = % ( )` only.
+        records:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: The transactions.
+          items:
+            $ref: "#/components/schemas/PayoutNewTransaction"
+
+    PayoutNewTransaction:
+      type: object
+      required: [client_generated_id, recipient_det, amount_det]
+      properties:
+        client_generated_id:
+          type: string
+          maxLength: 255
+          description: Your id for this transaction. Unique within the batch.
+        recipient_det:
+          type: object
+          required: [acc_id, acc_type]
+          properties:
+            acc_id:
+              type: string
+              maxLength: 255
+              description: The recipient's IBAN. Spaces are removed.
+            acc_type:
+              type: string
+              enum: [IBAN]
+        amount_det:
+          type: object
+          required: [currency, amount]
+          properties:
+            currency:
+              type: string
+              enum: [PKR]
+            amount:
+              type: integer
+              format: int64
+              minimum: 100
+              description: In paisa, as a number. `150000` = Rs 1,500. At least `100` (Rs 1).
+        payment_desc:
+          type: string
+          maxLength: 250
+          pattern: '^[A-Za-z0-9 _\-+*/=%().]+$'
+          description: Optional. Letters, numbers, spaces and `. _ - + * / = % ( )` only.
+
+    PayoutCreatedBatch:
+      type: object
+      properties:
+        batch_token:
+          type: string
+          description: Our id for the batch.
+        system_generated_id:
+          type: string
+          description: NayaPay's id for the batch.
+        client_generated_id:
+          type: string
+        batch_name:
+          type: string
+        batch_status:
+          $ref: "#/components/schemas/PayoutBatchStatus"
+
+    PayoutBatchStatus:
+      type: string
+      enum: [NEW, UNDER_EXECUTION, EXECUTED, FAILED]
+      description: >-
+        `NEW`: received, not yet accepted by NayaPay. `UNDER_EXECUTION`: accepted, transactions in progress.
+        `EXECUTED`: done; check each transaction. `FAILED`: the batch failed.
+
+    PayoutTransactionStatus:
+      type: string
+      enum: [PENDING, COMPLETED, FAILED]
+      description: >-
+        `PENDING`: sent, waiting for the result. `COMPLETED`: paid. `FAILED`: not paid; see `failure_reason`.
+
+    PayoutIdList:
+      type: array
+      maxItems: 10
+      items:
+        type: string
+
+    PayoutBatch:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Our id for the batch (the same value as `batch_token`).
+        client_generated_id:
+          type: string
+        system_generated_id:
+          type: string
+          description: NayaPay's id. Empty until NayaPay accepts the batch.
+        batch_name:
+          type: string
+        status:
+          $ref: "#/components/schemas/PayoutBatchStatus"
+        statistics:
+          type: object
+          description: Transaction counts, as strings.
+          properties:
+            total_tranx_processed:
+              type: string
+              description: Processed by NayaPay.
+              example: "1"
+            total_successfully_processed:
+              type: string
+              description: Paid.
+              example: "1"
+            total_failed:
+              type: string
+              description: Not paid, including transactions that failed our checks.
+              example: "0"
+        financial_stats:
+          description: Totals from NayaPay. `null` until NayaPay reports them.
+          anyOf:
+            - $ref: "#/components/schemas/PayoutFinancialStats"
+            - type: "null"
+
+    PayoutFinancialStats:
+      type: object
+      description: Each part is `null` when NayaPay doesn't report it.
+      properties:
+        overall_stats:
+          $ref: "#/components/schemas/PayoutChannelStatsOrNull"
+        nayapay_channel_stats:
+          $ref: "#/components/schemas/PayoutChannelStatsOrNull"
+        raast_channel_stats:
+          $ref: "#/components/schemas/PayoutChannelStatsOrNull"
+        onelink_channel_stats:
+          $ref: "#/components/schemas/PayoutChannelStatsOrNull"
+
+    PayoutChannelStatsOrNull:
+      anyOf:
+        - $ref: "#/components/schemas/PayoutChannelStats"
+        - type: "null"
+
+    PayoutChannelStats:
+      type: object
+      description: Counts and amounts, as strings of digits. Amounts are in paisa, e.g. `"150075"` is Rs 1,500.75.
+      properties:
+        total_records:
+          type: string
+          description: Transactions sent to NayaPay, paid or not.
+        total_tranx_amount:
+          type: string
+        total_extra_amount:
+          type: string
+          description: Taxes or charges, if any.
+        total_successful_records:
+          type: string
+        total_successful_tranx_amount:
+          type: string
+        total_under_confirmation_records:
+          type: string
+          description: Paid from your account, not yet confirmed by the receiving bank.
+        total_under_confirmation_tranx_amount:
+          type: string
+
+    PayoutBatchList:
+      type: object
+      properties:
+        page_number:
+          type: integer
+        page_size:
+          type: integer
+        total_count:
+          type: integer
+          description: All matching batches, not just this page.
+        batches:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutBatchSummary"
+
+    PayoutBatchSummary:
+      type: object
+      properties:
+        batch_token:
+          type: string
+          description: Our id for the batch.
+        merchant_token:
+          type: string
+          description: Your Safepay merchant id.
+        client_generated_id:
+          type: string
+        system_generated_id:
+          type: string
+          description: NayaPay's id. Empty until NayaPay accepts the batch.
+        batch_name:
+          type: string
+        status:
+          $ref: "#/components/schemas/PayoutBatchStatus"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PayoutTransactionList:
+      type: object
+      properties:
+        page_number:
+          type: integer
+        page_size:
+          type: integer
+        total_count:
+          type: integer
+          description: All matching transactions, not just this page.
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutTransaction"
+
+    PayoutTransaction:
+      type: object
+      properties:
+        transaction_token:
+          type: string
+          description: Our id for the transaction.
+        system_generated_id:
+          type: string
+          description: NayaPay's id. Empty if the transaction was never sent.
+        client_generated_id:
+          type: string
+          description: Your id for the transaction.
+        recipient_det:
+          type: object
+          properties:
+            acc_id:
+              type: string
+            acc_type:
+              type: string
+            acc_title:
+              type: string
+              description: The account holder's name.
+            bank_code:
+              type: string
+            bank_name:
+              type: string
+        amount_det:
+          type: object
+          properties:
+            currency:
+              type: string
+            amount:
+              type: string
+              description: In paisa, as a string, e.g. `"150000"` = Rs 1,500.
+        tranx_purpose:
+          type: string
+          description: Always `9991`.
+        payment_desc:
+          type: string
+        status:
+          $ref: "#/components/schemas/PayoutTransactionStatus"
+        failure_reason:
+          type: string
+          description: Why the transaction failed. Empty unless `FAILED`.
+        processing_time:
+          type: string
+          description: When NayaPay processed it, RFC3339 in UTC. Empty until then.
+        tranx_reference_no:
+          type: string
+          description: NayaPay's reference.
+        created_at:
+          type: string
+          format: date-time
+
+    PayoutResponseStatus:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+        message:
+          type: string
+          enum: [success, fail]
+
+    PayoutWriteError:
+      type: object
+      description: Error body for Title Fetch and Execute Batch.
+      properties:
+        data:
+          type: "null"
+        status:
+          type: object
+          properties:
+            errors:
+              type: array
+              items:
+                type: string
+              description: Why it failed.
+            message:
+              type: string
+              enum: [fail]
+
+    PayoutReadError:
+      type: object
+      description: Error body for List Batches, Get Batch and List Transactions.
+      properties:
+        error:
+          type: string
+          description: Why it failed.
+        details:
+          type: "null"
+
+    PayoutAuthError:
+      type: object
+      properties:
+        status:
+          type: object
+          properties:
+            code:
+              type: string
+            errors:
+              type: array
+              items:
+                type: string
+            message:
+              type: string
+              enum: [fail]
   requestBodies:
     CreateSettlementReportExport:
       description: Request body to create a settlement report export job.
@@ -6632,6 +7534,46 @@ components:
                       created_at: "2025-12-17T12:00:46Z"
                       delivered_at: null
                   count: "10"
+
+    PayoutAuthError:
+      description: Missing or invalid secret key.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PayoutAuthError"
+          example:
+            status:
+              errors: ["unauthorized", "<message>"]
+              message: fail
+    PayoutWriteForbidden:
+      description: Your account isn't set up for payouts yet. Contact Safepay.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PayoutWriteError"
+          example:
+            data: null
+            status:
+              errors: ["nayapay execute batch: merchant not onboarded"]
+              message: fail
+    PayoutReadForbidden:
+      description: Your account isn't set up for payouts yet. Contact Safepay.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PayoutReadError"
+          example:
+            error: merchant not onboarded
+            details: null
+    PayoutBatchNotFound:
+      description: You have no batch with this id.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PayoutReadError"
+          example:
+            error: batch not found
+            details: null
   examples:
     FindQRStatic:
       description: Static QR code response example
@@ -7177,3 +8119,4 @@ tags:
   - name: Webhooks
   - name: Settlement Operations
   - name: Settlement Reports
+  - name: Payouts

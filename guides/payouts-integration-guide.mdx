@@ -1,5 +1,5 @@
 ---
-title: "Integration guide"
+title: "Payouts integration guide"
 description: "Send money to bank accounts in Pakistan, in batches."
 ---
 
@@ -19,41 +19,31 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 
 ## Before you start
 
-- **Secret key.** Use the one on your Safepay dashboard. Keep it on your server.
+- **Secret key.** Use the one on your Safepay dashboard.
 - **Base URL:** `https://api.getsafepay.com`
 - **No sandbox.** Every transaction moves real money. Test with Rs 1 to your own account.
 
 ## Endpoints
 
-| Endpoint | Method and path | Header |
-|---|---|---|
-| Get Token | `POST /client/passport/v1/token` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
-| Title Fetch | `POST /order/v1/nayapay/title-fetch` | `Authorization: Bearer <token>` |
-| Execute Batch | `POST /order/v1/nayapay/batches` | `Authorization: Bearer <token>` |
-| List Batches | `GET /client/v1/nayapay/batches` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
-| Get Batch | `GET /client/v1/nayapay/batches/{batch_id}` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
-| List Transactions | `GET /client/v1/nayapay/batches/{batch_id}/transactions` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+| Endpoint          | Method and path                                          |
+| ----------------- | -------------------------------------------------------- |
+| Title Fetch       | `POST /order/v1/nayapay/title-fetch`                     |
+| Execute Batch     | `POST /order/v1/nayapay/batches`                         |
+| List Batches      | `GET /client/v1/nayapay/batches`                         |
+| Get Batch         | `GET /client/v1/nayapay/batches/{batch_id}`              |
+| List Transactions | `GET /client/v1/nayapay/batches/{batch_id}/transactions` |
 
 `{batch_id}` is your batch's `client_generated_id`.
 
 ## Authentication
 
-Title Fetch and Execute Batch need a bearer token. Get one with Get Token. It lasts 30 minutes.
-
-```bash
-curl -X POST https://api.getsafepay.com/client/passport/v1/token \
-  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
-```
-
-```json
-{ "data": "<token>" }
-```
+Send your secret key in the `X-SFPY-MERCHANT-SECRET` header on every call. It's for server-to-server calls: keep it on your server, never in a browser or app.
 
 ## 1. Execute a batch
 
 ```bash
 curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
-  -H "Authorization: Bearer $TOKEN" \
+  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "client_generated_id": "payroll-2026-12",
@@ -108,23 +98,23 @@ For now, List Batches doesn't fetch the latest status. To get it, poll Get Batch
 
 `client_generated_id` is your idempotency key. Sending the same body again never pays twice, and returns the batch if it was created.
 
-| Code                  | Meaning                                               | Do this                               |
-| --------------------- | ----------------------------------------------------- | ------------------------------------- |
-| `400`                 | Invalid request. For Execute Batch, nothing was sent. | Fix it and send it again.             |
-| `401`                 | Missing or invalid secret key or token.               | Check the header, or get a new token. |
-| `403`                 | Your account isn't set up for payouts.                | Contact Safepay.                      |
-| `404`                 | No batch with this id.                                | Check the id.                         |
-| `409`                 | The batch is still being processed.                   | Send the same body in a minute.       |
-| `409`                 | The id was used with a different body.                | Use a new `client_generated_id`.      |
-| `500`, `503`, timeout | Temporary problem.                                    | Retry the same request.               |
+| Code                  | Meaning                                               | Do this                                    |
+| --------------------- | ----------------------------------------------------- | ------------------------------------------ |
+| `400`                 | Invalid request. For Execute Batch, nothing was sent. | Fix it and send it again.                  |
+| `401`                 | Missing or invalid secret key.                        | Check the `X-SFPY-MERCHANT-SECRET` header. |
+| `403`                 | Your account isn't set up for payouts.                | Contact Safepay.                           |
+| `404`                 | No batch with this id.                                | Check the id.                              |
+| `409`                 | The batch is still being processed.                   | Send the same body in a minute.            |
+| `409`                 | The id was used with a different body.                | Use a new `client_generated_id`.           |
+| `500`, `503`, timeout | Temporary problem.                                    | Retry the same request.                    |
 
 Where the error message is:
 
-| Endpoint                                                        | Error body                                                                 |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Title Fetch, Execute Batch                                      | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}`   |
-| List Batches, Get Batch, List Transactions                      | `{"error": "<message>", "details": null}`                                  |
-| Any endpoint, when the key or token is missing or wrong (`401`) | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
+| Endpoint                                                      | Error body                                                                 |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Title Fetch, Execute Batch                                    | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}`   |
+| List Batches, Get Batch, List Transactions                    | `{"error": "<message>", "details": null}`                                  |
+| Any endpoint, when the secret key is missing or wrong (`401`) | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
 
 ## Good to know
 
