@@ -31,7 +31,8 @@
               "guides/payment-lifecycle",
               "guides/payout-lifecycle",
               "guides/webhooks-delivery",
-              "guides/webhook-events"
+              "guides/webhook-events",
+              "guides/payouts-integration-guide"
             ]
           },
           {
@@ -78,22 +79,6 @@
           {
             "group": "API documentation",
             "openapi": "api-reference/openapi.yaml"
-          }
-        ]
-      },
-      {
-        "tab": "Payouts",
-        "groups": [
-          {
-            "group": "Get started",
-            "pages": ["payouts/integration-guide"]
-          },
-          {
-            "group": "API reference",
-            "openapi": {
-              "source": "payouts/openapi.yaml",
-              "directory": "payouts/api-reference"
-            }
           }
         ]
       }
