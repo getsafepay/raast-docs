@@ -1,0 +1,135 @@
+---
+title: "Integration guide"
+description: "Send money to bank accounts in Pakistan, in batches."
+---
+
+Send money from your NayaPay business account to any IBAN in Pakistan, up to 100 transactions per batch.
+
+## Onboarding
+
+1. **Connect your NayaPay account.** Payouts are sent from your own NayaPay business account. NayaPay gives you these API credentials:
+   - Client ID
+   - Client secret
+   - HMAC secret
+
+   Share them with Safepay securely. We store them encrypted and onboard you as a merchant, and then you can use this API.
+
+2. **Add funds.** Your NayaPay business account is a bank account. Add money through the settlement of payments you collect with Safepay, or by transfer from another account. Then you can pay it out to your recipients.
+3. **Payouts are one-way.** Money only goes out from your own NayaPay business account, the one you connected. We can't move money out of anyone else's account.
+
+## Before you start
+
+- **Secret key.** Use the one on your Safepay dashboard. Keep it on your server.
+- **Base URL:** `https://api.getsafepay.com`
+- **No sandbox.** Every transaction moves real money. Test with Rs 1 to your own account.
+
+## Endpoints
+
+| Endpoint | Method and path | Header |
+|---|---|---|
+| Get Token | `POST /client/passport/v1/token` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+| Title Fetch | `POST /order/v1/nayapay/title-fetch` | `Authorization: Bearer <token>` |
+| Execute Batch | `POST /order/v1/nayapay/batches` | `Authorization: Bearer <token>` |
+| List Batches | `GET /client/v1/nayapay/batches` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+| Get Batch | `GET /client/v1/nayapay/batches/{batch_id}` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+| List Transactions | `GET /client/v1/nayapay/batches/{batch_id}/transactions` | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+
+`{batch_id}` is your batch's `client_generated_id`.
+
+## Authentication
+
+Title Fetch and Execute Batch need a bearer token. Get one with Get Token. It lasts 30 minutes.
+
+```bash
+curl -X POST https://api.getsafepay.com/client/passport/v1/token \
+  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
+```
+
+```json
+{ "data": "<token>" }
+```
+
+## 1. Execute a batch
+
+```bash
+curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_generated_id": "payroll-2026-12",
+    "batch_name": "December payroll",
+    "records": [
+      {
+        "client_generated_id": "emp-001",
+        "recipient_det": { "acc_id": "PK71NAYA1234503328211332", "acc_type": "IBAN" },
+        "amount_det": { "currency": "PKR", "amount": 150000 },
+        "payment_desc": "Salary"
+      }
+    ]
+  }'
+```
+
+- `amount` is in paisa. Minimum `100` (Rs 1).
+- Up to 100 transactions. Only `IBAN` and `PKR`.
+- `client_generated_id` must be unique: a batch's among your batches, a transaction's within its batch. Use letters, numbers, `-` and `_`.
+- `batch_name` (required, up to 100 characters), `batch_desc` and `payment_desc` (up to 250 each) take letters, numbers, spaces and `. _ - + * / = % ( )` only.
+- We check every account first. A transaction with a bad account or field fails on its own; the rest are sent.
+- A large batch can take up to 3 minutes.
+- To check one account before paying, use Title Fetch.
+
+## 2. Poll it
+
+Call Get Batch every minute or two until the batch is `EXECUTED` or `FAILED`. Then call List Transactions for each transaction's result. Both get the latest from NayaPay on every call.
+
+```bash
+curl https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12 \
+  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
+
+curl "https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12/transactions?status=FAILED" \
+  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
+```
+
+| Batch status      | Meaning                                |
+| ----------------- | -------------------------------------- |
+| `NEW`             | Received, not yet accepted by NayaPay. |
+| `UNDER_EXECUTION` | Accepted. Transactions in progress.    |
+| `EXECUTED`        | Done. Check each transaction.          |
+| `FAILED`          | The batch failed.                      |
+
+| Transaction status | Meaning                              |
+| ------------------ | ------------------------------------ |
+| `PENDING`          | Sent. Waiting for the result.        |
+| `COMPLETED`        | Paid.                                |
+| `FAILED`           | Not paid. `failure_reason` says why. |
+
+For now, List Batches doesn't fetch the latest status. To get it, poll Get Batch or List Transactions.
+
+## Errors and retries
+
+`client_generated_id` is your idempotency key. Sending the same body again never pays twice, and returns the batch if it was created.
+
+| Code                  | Meaning                                               | Do this                               |
+| --------------------- | ----------------------------------------------------- | ------------------------------------- |
+| `400`                 | Invalid request. For Execute Batch, nothing was sent. | Fix it and send it again.             |
+| `401`                 | Missing or invalid secret key or token.               | Check the header, or get a new token. |
+| `403`                 | Your account isn't set up for payouts.                | Contact Safepay.                      |
+| `404`                 | No batch with this id.                                | Check the id.                         |
+| `409`                 | The batch is still being processed.                   | Send the same body in a minute.       |
+| `409`                 | The id was used with a different body.                | Use a new `client_generated_id`.      |
+| `500`, `503`, timeout | Temporary problem.                                    | Retry the same request.               |
+
+Where the error message is:
+
+| Endpoint                                                        | Error body                                                                 |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Title Fetch, Execute Batch                                      | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}`   |
+| List Batches, Get Batch, List Transactions                      | `{"error": "<message>", "details": null}`                                  |
+| Any endpoint, when the key or token is missing or wrong (`401`) | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
+
+## Good to know
+
+- Every amount is in paisa: `150000` is Rs 1,500.
+- In Execute Batch, send amounts as numbers: `150000`.
+- List Transactions and Get Batch return amounts as strings of digits: `"150000"`. Get Batch's counts are strings too: `"3"`.
+- To filter by several values, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values. On List Transactions, `status` takes one value.
+- `page_number` starts at 1. `page_size` defaults to 20, at most 100.
