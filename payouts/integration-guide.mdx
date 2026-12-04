@@ -1,0 +1,108 @@
+---
+title: 'Integration guide'
+description: 'Send money to bank accounts in Pakistan, in batches.'
+---
+
+Send money from your NayaPay business account to any IBAN in Pakistan, up to 100 payouts per batch.
+
+## Before you start
+
+- **NayaPay business account.** Open one, then ask Safepay to set it up for payouts.
+- **Secret key.** Use the one on your Safepay dashboard. Keep it on your server.
+- **Base URL:** `https://api.getsafepay.com`
+- **No sandbox.** Every payout moves real money. Test with Rs 1 to your own account.
+
+## Authentication
+
+| Endpoints | Header |
+|---|---|
+| Check Account, Create Batch | `Authorization: Bearer <token>` |
+| List Batches, Get Batch, List Transactions | `X-SFPY-MERCHANT-SECRET: <secret key>` |
+
+Get a token. It lasts 30 minutes.
+
+```bash
+curl -X POST https://api.getsafepay.com/client/passport/v1/token \
+  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
+```
+
+```json
+{ "data": "<token>" }
+```
+
+## 1. Create a batch
+
+```bash
+curl -X POST https://api.getsafepay.com/order/v1/nayapay/batches \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_generated_id": "payroll-2026-12",
+    "batch_name": "December payroll",
+    "records": [
+      {
+        "client_generated_id": "emp-001",
+        "recipient_det": { "acc_id": "PK71NAYA1234503328211332", "acc_type": "IBAN" },
+        "amount_det": { "currency": "PKR", "amount": 150000 },
+        "payment_desc": "Salary"
+      }
+    ]
+  }'
+```
+
+- `amount` is in paisa: `150000` = Rs 1,500. Minimum `100` (Rs 1).
+- Up to 100 payouts. Only `IBAN` and `PKR`.
+- `client_generated_id` must be unique: a batch's among your batches, a payout's within its batch. Use letters, numbers, `-` and `_`.
+- `batch_name` (required), `batch_desc` and `payment_desc` take letters, numbers, spaces and `. _ - + * / = % ( )` only.
+- We check every account first. A payout with a bad account or field fails on its own; the rest are sent.
+- A large batch can take up to 3 minutes.
+- To check one account before paying, use Check Account.
+
+## 2. Track it
+
+Call Get Batch every minute or two until the batch is `EXECUTED` or `FAILED`. Then call List Transactions for each payout's result. Both get the latest from NayaPay on every call.
+
+```bash
+curl https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12 \
+  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
+
+curl "https://api.getsafepay.com/client/v1/nayapay/batches/payroll-2026-12/transactions?status=FAILED" \
+  -H "X-SFPY-MERCHANT-SECRET: $SECRET_KEY"
+```
+
+| Batch status | Meaning |
+|---|---|
+| `NEW` | Received, not yet accepted by NayaPay. |
+| `UNDER_EXECUTION` | Accepted. Payouts in progress. |
+| `EXECUTED` | Done. Check each payout. |
+| `FAILED` | The batch failed. |
+
+| Payout status | Meaning |
+|---|---|
+| `PENDING` | Sent. Waiting for the result. |
+| `COMPLETED` | Paid. |
+| `FAILED` | Not paid. `failure_reason` says why. |
+
+List Batches shows each batch's status from its last Get Batch or List Transactions call.
+
+## Errors and retries
+
+`client_generated_id` is your idempotency key. Sending the same body again never pays twice, and returns the batch if it was created.
+
+| Code | Meaning | Do this |
+|---|---|---|
+| `400` | Invalid request. Nothing was sent. | Fix it and send it again. |
+| `401` | Missing or invalid secret key or token. | Check the header, or get a new token. |
+| `403` | Your account isn't set up for payouts. | Contact Safepay. |
+| `404` | No batch with this id. | Check the id. |
+| `409` | The batch is still being processed. | Send the same body in a minute. |
+| `409` | The id was used with a different body. | Use a new `client_generated_id`. |
+| `500`, `503`, timeout | Temporary problem. | Send the same body again. |
+
+The reason is in `status.errors` (Check Account, Create Batch and any `401`) or in `error` (the other endpoints).
+
+## Good to know
+
+- In responses, a payout's `amount` is paisa as a string (`"150000"`). Batch totals in `financial_stats` are rupees as strings (`"1500.00"`).
+- For several values in one filter, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values.
+- `page_number` starts at 1. `page_size` defaults to 20.

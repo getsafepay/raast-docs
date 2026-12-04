@@ -17,26 +17,26 @@
             "group": "Getting started",
             "pages": [
               "overview/introduction",
-            "overview/quickstart",
-            "overview/create-aggregator",
-            "overview/request-access-key",
-            "overview/first-api-call"
-          ]
-        },
-        {
-          "group": "Integration guides",
-          "pages": [
-            "guides/overview",
-            "guides/raast-integration-journey",
-            "guides/payment-lifecycle",
-            "guides/payout-lifecycle",
-            "guides/webhooks-delivery",
-            "guides/webhook-events"
-          ]
-        },
-        {
-          "group": "Use Cases",
-          "pages": [
+              "overview/quickstart",
+              "overview/create-aggregator",
+              "overview/request-access-key",
+              "overview/first-api-call"
+            ]
+          },
+          {
+            "group": "Integration guides",
+            "pages": [
+              "guides/overview",
+              "guides/raast-integration-journey",
+              "guides/payment-lifecycle",
+              "guides/payout-lifecycle",
+              "guides/webhooks-delivery",
+              "guides/webhook-events"
+            ]
+          },
+          {
+            "group": "Use Cases",
+            "pages": [
               "use-cases/overview",
               "use-cases/rtp_now",
               "use-cases/rtp_later",
@@ -78,6 +78,22 @@
           {
             "group": "API documentation",
             "openapi": "api-reference/openapi.yaml"
+          }
+        ]
+      },
+      {
+        "tab": "Payouts",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["payouts/integration-guide"]
+          },
+          {
+            "group": "API reference",
+            "openapi": {
+              "source": "payouts/openapi.yaml",
+              "directory": "payouts/api-reference"
+            }
           }
         ]
       }
