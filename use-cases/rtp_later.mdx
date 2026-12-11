@@ -166,7 +166,7 @@ console.log('Scheduled RTP token', rtpLaterPayload.data.token);
 Use webhooks as the primary source of truth. Polling is helpful for dashboards or fallback workflows.
 
 ```bash cURL
-curl --request GET "{{base_url}}/v1/aggregators/{{aggregator_id}}/payments/{{payment_token}}" \
+curl --request GET "{{base_url}}/v2/aggregators/{{aggregator_id}}/payments/{{payment_token}}" \
   --header "X-SFPY-AGGREGATOR-SECRET-KEY: {{secret_key}}"
 ```
 

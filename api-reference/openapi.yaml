@@ -252,8 +252,10 @@ paths:
     get:
       tags:
         - Payments
-      summary: List Payments
-      description: Filter payments using the supported query parameters.
+      summary: List Payments (v1, deprecated)
+      deprecated: true
+      description: |-
+        **Deprecated.** This endpoint is no longer served. Use [List Payments (v2)](/api-reference#get-/v2/aggregators/-raast-aggregator-id-/payments), which takes the same path under `/v2` and the same query parameters.
       security:
         - apiKey: []
       parameters:
@@ -404,13 +406,193 @@ paths:
     get:
       tags:
         - Payments
-      summary: Find Payment
-      description: Explore a payment in detail.
+      summary: Find Payment (v1, deprecated)
+      deprecated: true
+      description: |-
+        **Deprecated.** This endpoint is no longer served. Use [Find Payment (v2)](/api-reference#get-/v2/aggregators/-raast-aggregator-id-/payments/-payment-id-), which takes the same path under `/v2`.
       security:
         - apiKey: []
       responses:
         "200":
           $ref: "#/components/responses/FindPaymentResponse"
+
+  /v2/aggregators/{raast-aggregator-id}/payments:
+    parameters:
+      - $ref: "#/components/parameters/AggregatorIdParam"
+    get:
+      tags:
+        - Payments
+      summary: List Payments (v2)
+      description: |-
+        Filter payments using the supported query parameters. Replaces the v1 list: the path and filters are the same, only the `/v2` prefix differs.
+
+        Results are served from a search index, so a payment can take a few seconds to appear after it is created. Page with `limit` and `offset`, or, for result sets deeper than 10,000 payments, pass the `next_cursor_token` from each response back as `cursor_token`.
+      security:
+        - apiKey: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of payments to return in the result set.
+          example: 10
+          schema:
+            type: string
+        - name: offset
+          in: query
+          required: false
+          description: Number of payments to skip before starting the result set.
+          example: 0
+          schema:
+            type: string
+        - name: aggregator_merchant_id
+          in: query
+          required: false
+          description: Filter by Safepay aggregator merchant identifier.
+          example: am_1234567890
+          schema:
+            type: string
+        - name: order_id
+          in: query
+          required: false
+          description: Filter by the merchant supplied order identifier.
+          example: O_12345
+          schema:
+            type: string
+        - name: request_id
+          in: query
+          required: false
+          description: Filter by the client generated idempotent request identifier.
+          example: mMqCEa7Vajgtuu1VSXz4k8ri4R3
+          schema:
+            type: string
+        - name: trace_reference
+          in: query
+          required: false
+          description: Filter by the trace reference assigned during processing.
+          example: bADGhCLmi8f7j9FeRDe3IuyQjCzlM34eZsGS1
+          schema:
+            type: string
+        - name: msg_id
+          in: query
+          required: false
+          description: Filter by the Raast network message identifier.
+          example: dmNP1FtMPEQEjvFRJSMZI1VpWohKubU8yV6o2
+          schema:
+            type: string
+        - name: pmt_inf_id
+          in: query
+          required: false
+          description: Filter by the payment information identifier from the Raast message.
+          example: sTvT4lBvWPHWXw7Y44msStMB
+          schema:
+            type: string
+        - name: uetr
+          in: query
+          required: false
+          description: Filter by the Unique End-to-end Transaction Reference (UETR).
+          example: ee942c2e9854960d
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: Filter by the payment status.
+          example: P_RECEIVED
+          schema:
+            type: string
+            enum:
+              - P_INITIATED
+              - P_RECEIVED
+              - P_CANCELLED
+              - P_REJECTED
+              - P_FAILED
+              - P_AUTHORIZED
+              - P_REVERSED
+              - P_CAPTURED
+              - P_SETTLED
+              - P_PARTIALLY_REFUNDED
+              - P_REFUNDED
+        - name: type
+          in: query
+          required: false
+          description: Filter by the payment type.
+          example: RTP_LATER
+          schema:
+            type: string
+            enum:
+              - RTP_NOW
+              - RTP_LATER
+              - STATIC_QR
+              - DYNAMIC_QR
+        - name: payment_id
+          in: query
+          required: false
+          description: Filter by the payment identifier.
+          example: pm_2288490a-2176-4de5-b373-0ffb6f8e2e6e
+          schema:
+            type: string
+        - name: qr_code_id
+          in: query
+          required: false
+          description: Filter by the QR code identifier associated with the payment.
+          example: qr_503d916b-9ad5-44aa-8d41-1ad656882f7f
+          schema:
+            type: string
+        - name: end_to_end_id
+          in: query
+          required: false
+          description: Filter by the end-to-end identifier recorded for the payment.
+          example: E2E-09771234
+          schema:
+            type: string
+        - name: instr_id
+          in: query
+          required: false
+          description: Filter by the instruction identifier from the Raast message payload.
+          example: INSTR-88921
+          schema:
+            type: string
+        - name: start_date
+          in: query
+          required: false
+          description: Filter payments created on or after this date (UNIX timestamp).
+          example: 1735689600
+          schema:
+            type: integer
+        - name: end_date
+          in: query
+          required: false
+          description: Filter payments created on or before this date (UNIX timestamp).
+          example: 1767225600
+          schema:
+            type: integer
+        - name: cursor_token
+          in: query
+          required: false
+          description: Opaque page token. Pass the `next_cursor_token` from the previous response to fetch the next page; `offset` is ignored when this is set.
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/ListPaymentsV2Response"
+
+  /v2/aggregators/{raast-aggregator-id}/payments/{payment-id}:
+    parameters:
+      - $ref: "#/components/parameters/AggregatorIdParam"
+      - $ref: "#/components/parameters/PaymentIdParam"
+    get:
+      tags:
+        - Payments
+      summary: Find Payment (v2)
+      description: |-
+        Explore a payment in detail. Replaces the v1 read: the path is the same, only the `/v2` prefix differs.
+
+        Served from the same search index as List Payments (v2), so a payment created a few seconds ago can return not found until it is indexed.
+      security:
+        - apiKey: []
+      responses:
+        "200":
+          $ref: "#/components/responses/FindPaymentV2Response"
 
   /v1/aggregators/{raast-aggregator-id}/payments/{payment-id}/charges:
     parameters:
@@ -5065,23 +5247,28 @@ components:
                 example: "9af69842-3011-4d6b-98d0-c3de1caa96d3"
               payment_id:
                 type: string
+                description: Token of the payment to refund.
+                example: pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797
               amount:
                 type: integer
+                minimum: 1
+                description: Amount to refund, in paisa (PKR). Must be at least 1.
+                example: 500
               reason:
                 type: string
+                description: Reason for the refund. Defaults to `TechnicalProblem` when omitted.
+                default: TechnicalProblem
                 enum:
                   - TechnicalProblem
                   - DuplicatePayment
               addtl_info:
                 type: string
-              debitor_iban:
-                type: string
+                maxLength: 4000
+                description: Optional free-text information about the refund.
             required:
               - request_id
               - payment_id
               - amount
-              - reason
-              - debitor_iban
           examples:
             Create Refund:
               value:
@@ -5090,7 +5277,6 @@ components:
                 amount: 500
                 reason: TechnicalProblem
                 addtl_info: ""
-                debitor_iban: PK12ALFH0031001006540005
     CreateQRCode:
       description: Request to create a dynamic or static QR code
       content:
@@ -6721,6 +6907,186 @@ components:
                       created_at: "2025-06-26T11:21:23Z"
                       updated_at: "2025-06-26T11:21:23Z"
                   count: "605"
+    ListPaymentsV2Response:
+      description: >-
+        Paginated list of payments. Unlike v1, `aggregator_merchant.raast_merchant`
+        is not returned, and `payment_parties[].bank_account.title` and `vault_token`
+        are empty.
+      headers:
+        Content-Length:
+          $ref: "#/components/headers/ContentLengthHeader"
+        Date:
+          $ref: "#/components/headers/DateHeader"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/StandardResponse"
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    description: Paginated payment collection payload.
+                    properties:
+                      count:
+                        type: string
+                        example: "605"
+                        description: Number of payments matching the supplied filters. Exact up to 10,000; above that it is a lower bound and `count_is_lower_bound` is true.
+                      count_is_lower_bound:
+                        type: boolean
+                        example: false
+                        description: True when `count` is a lower bound rather than the exact total.
+                      next_cursor:
+                        type: string
+                        example: "0"
+                        description: Always `"0"` on v2. It belongs to the retired v1 paging; page with `next_cursor_token` instead.
+                      next_cursor_token:
+                        type: string
+                        example: WzE3NTA5MzU1MzUwMDAsInBtX2YzN2ExMGRkIl0
+                        description: Pass back as `cursor_token` to fetch the next page. Empty when there are no more payments.
+                      payments:
+                        type: array
+                        description: List of payments matching the supplied filters.
+                        items:
+                          $ref: "#/components/schemas/Payment"
+          examples:
+            PaymentsListing:
+              value:
+                {
+                  "api_version": "v2",
+                  "data": {
+                    "payments": [
+                      {
+                        "id": "1256",
+                        "token": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                        "aggregator_id": "agg_2288490a-2176-4de5-b373-0ffb6f8e2e6e",
+                        "aggregator_merchant_id": "am_27211e51-3e1e-4462-b0a5-138e62d265e6",
+                        "qr_code_id": "",
+                        "order_id": "",
+                        "type": "RTP_LATER",
+                        "amount": "7000",
+                        "status": "P_INITIATED",
+                        "uetr": "b041e88b-1cf5-4de5-89c8-2a7ae7011f9f",
+                        "trace_reference": "d75e7fde-54f8-4344-8be0-85fa1d1b184c",
+                        "msg_id": "BJY6C3O15JCMMM5L7A7XQVC7C6KVOLXF4JU",
+                        "instr_id": "3f3f67e36ed34181a45e405fcdce45cc",
+                        "end_to_end_id": "b041e88b1cf54de589c82a7ae7011f9f",
+                        "pmt_inf_id": "57FSXNH9CXMX1LJ0NLO85PPLY5NNIFKLUN1",
+                        "request_id": "c4925a7b-4c9c-44d2-97aa-2f219a7cde10",
+                        "msg_created_at": "2026-01-13 14:31:10.081",
+                        "expires_at": "2026-01-20T09:31:10Z",
+                        "created_at": "2026-01-13T09:31:10Z",
+                        "updated_at": "2026-01-13T09:31:10Z",
+                        "txn_logs": [
+                          {
+                            "id": "2914",
+                            "type": "TLT_PAYMENT",
+                            "payment_id": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                            "status": "P_INITIATED",
+                            "refund_id": "",
+                            "settlement_id": "",
+                            "txn_desc": "",
+                            "addtl_info": "",
+                            "token": "txnlog_f2fc2dd8-e0f7-49b3-8ec6-17abd1470bb0",
+                            "timestamp": "2026-01-13T09:31:10Z",
+                            "iso_msg_type": "pain.013.001.09"
+                          }
+                        ],
+                        "payment_parties": [
+                          {
+                            "id": "2421",
+                            "token": "pp_4e78005d-79e6-4daa-8d51-056b9f125cd4",
+                            "role": "ROLE_DEBITOR",
+                            "payment_id": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                            "bank_account_id": "acc_188ed4d9-8eaf-4813-9e5f-4ee327c10d9e",
+                            "bank_account": {
+                              "id": "57",
+                              "token": "acc_188ed4d9-8eaf-4813-9e5f-4ee327c10d9e",
+                              "vault_token": "",
+                              "title": "",
+                              "iban": "",
+                              "redacted_iban": "PK91ALFH************9203",
+                              "hashed_iban": "gpqW5ltVyaLcMsYcZkxjKv76+MFkHLmCuK5MQniHJWg=",
+                              "servicer": "ALFHPKKA",
+                              "bank": "",
+                              "created_at": "2025-07-29T11:16:07Z",
+                              "updated_at": "2025-07-29T11:16:07Z"
+                            },
+                            "created_at": "2026-01-13T09:31:10Z",
+                            "updated_at": "2026-01-13T09:31:10Z"
+                          },
+                          {
+                            "id": "2422",
+                            "token": "pp_a8a5ade3-0a4e-44b3-94f5-6a466cbe70f3",
+                            "role": "ROLE_CREDITOR",
+                            "payment_id": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                            "bank_account_id": "acc_b75b0d60-0910-416b-9945-2da193f1a955",
+                            "bank_account": {
+                              "id": "203",
+                              "token": "acc_b75b0d60-0910-416b-9945-2da193f1a955",
+                              "vault_token": "",
+                              "title": "",
+                              "iban": "",
+                              "redacted_iban": "PK15SONE************1944",
+                              "hashed_iban": "qX9h5fd+oHfKAWMPYBz+65qJnYVpQVSaKvWvlbTztK4=",
+                              "servicer": "SONEPKKA",
+                              "bank": "",
+                              "created_at": "2026-01-06T09:26:42Z",
+                              "updated_at": "2026-01-06T09:26:42Z"
+                            },
+                            "created_at": "2026-01-13T09:31:10Z",
+                            "updated_at": "2026-01-13T09:31:10Z"
+                          }
+                        ],
+                        "qr_code": null,
+                        "aggregator_merchant": {
+                          "id": "105",
+                          "token": "am_27211e51-3e1e-4462-b0a5-138e62d265e6",
+                          "name": "Ali Aggre-Merch",
+                          "aggregator_id": "agg_2288490a-2176-4de5-b373-0ffb6f8e2e6e",
+                          "merchant_id": "mer_553dad9b-3984-4131-8842-84983e922351",
+                          "merchant_external_id": "sec_c2ecd5b5-9adb-4df6-b375-b191a6b3dec9",
+                          "bank_account_id": "acc_831f36c0-97d2-4bd2-ae36-e36025f48ef4",
+                          "enabled": true,
+                          "created_at": "2026-01-06T09:28:11Z",
+                          "updated_at": "2026-01-12T13:18:32Z"
+                        },
+                        "refunds": [],
+                        "settlement": null,
+                        "payment_authorization": null,
+                        "aggregator": {
+                          "id": "2",
+                          "token": "agg_2288490a-2176-4de5-b373-0ffb6f8e2e6e",
+                          "partner_id": "partner_ed4f0480-36c8-4a5a-8cd4-381bc4d83f2c",
+                          "bank_account_id": "acc_c03a57cb-a616-42a7-b1dc-de473217a558",
+                          "name": "DLocal",
+                          "is_active": true,
+                          "is_super": true,
+                          "vault_enabled": true,
+                          "partner": {
+                            "id": "1",
+                            "token": "partner_ed4f0480-36c8-4a5a-8cd4-381bc4d83f2c",
+                            "name": "SafePay Staging",
+                            "is_active": true,
+                            "bic": "SAFEPAYZ",
+                            "configs": [],
+                            "created_at": "2024-10-03T13:07:21Z",
+                            "updated_at": "2025-08-07T11:13:58Z"
+                          },
+                          "keys": [],
+                          "created_at": "2025-03-13T09:12:34Z",
+                          "updated_at": "2025-12-04T15:39:33Z"
+                        },
+                        "iso_order_reference": "",
+                        "metadata": {}
+                      }
+                    ],
+                    "count": "2",
+                    "next_cursor": "0",
+                    "next_cursor_token": "WzE3NjgyOTY2NzAwMDAsInBtX2Q1YTZjMGY2LTk1ZmEtNDljYS04ZTVlLTFmNDc4NzFiNDM0OSJd",
+                    "count_is_lower_bound": false
+                  }
+                }
     FindPaymentResponse:
       description: This response contains details of a payment
       headers:
@@ -6825,6 +7191,154 @@ components:
                       updated_at: "2025-06-15T11:12:45Z"
                   refunds: []
                   settlement: null
+    FindPaymentV2Response:
+      description: >-
+        Details of a payment. Unlike v1, `aggregator_merchant.raast_merchant` is not
+        returned, and `payment_parties[].bank_account.title` and `vault_token` are empty.
+      headers:
+        Content-Length:
+          $ref: "#/components/headers/ContentLengthHeader"
+        Date:
+          $ref: "#/components/headers/DateHeader"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/StandardResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Payment"
+          examples:
+            PaymentFound:
+              value:
+                {
+                  "api_version": "v2",
+                  "data": {
+                    "id": "1256",
+                    "token": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                    "aggregator_id": "agg_2288490a-2176-4de5-b373-0ffb6f8e2e6e",
+                    "aggregator_merchant_id": "am_27211e51-3e1e-4462-b0a5-138e62d265e6",
+                    "qr_code_id": "",
+                    "order_id": "",
+                    "type": "RTP_LATER",
+                    "amount": "7000",
+                    "status": "P_INITIATED",
+                    "uetr": "b041e88b-1cf5-4de5-89c8-2a7ae7011f9f",
+                    "trace_reference": "d75e7fde-54f8-4344-8be0-85fa1d1b184c",
+                    "msg_id": "BJY6C3O15JCMMM5L7A7XQVC7C6KVOLXF4JU",
+                    "instr_id": "3f3f67e36ed34181a45e405fcdce45cc",
+                    "end_to_end_id": "b041e88b1cf54de589c82a7ae7011f9f",
+                    "pmt_inf_id": "57FSXNH9CXMX1LJ0NLO85PPLY5NNIFKLUN1",
+                    "request_id": "c4925a7b-4c9c-44d2-97aa-2f219a7cde10",
+                    "msg_created_at": "2026-01-13 14:31:10.081",
+                    "expires_at": "2026-01-20T09:31:10Z",
+                    "created_at": "2026-01-13T09:31:10Z",
+                    "updated_at": "2026-01-13T09:31:10Z",
+                    "txn_logs": [
+                      {
+                        "id": "2914",
+                        "type": "TLT_PAYMENT",
+                        "payment_id": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                        "status": "P_INITIATED",
+                        "refund_id": "",
+                        "settlement_id": "",
+                        "txn_desc": "",
+                        "addtl_info": "",
+                        "token": "txnlog_f2fc2dd8-e0f7-49b3-8ec6-17abd1470bb0",
+                        "timestamp": "2026-01-13T09:31:10Z",
+                        "iso_msg_type": "pain.013.001.09"
+                      }
+                    ],
+                    "payment_parties": [
+                      {
+                        "id": "2421",
+                        "token": "pp_4e78005d-79e6-4daa-8d51-056b9f125cd4",
+                        "role": "ROLE_DEBITOR",
+                        "payment_id": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                        "bank_account_id": "acc_188ed4d9-8eaf-4813-9e5f-4ee327c10d9e",
+                        "bank_account": {
+                          "id": "57",
+                          "token": "acc_188ed4d9-8eaf-4813-9e5f-4ee327c10d9e",
+                          "vault_token": "",
+                          "title": "",
+                          "iban": "",
+                          "redacted_iban": "PK91ALFH************9203",
+                          "hashed_iban": "gpqW5ltVyaLcMsYcZkxjKv76+MFkHLmCuK5MQniHJWg=",
+                          "servicer": "ALFHPKKA",
+                          "bank": "",
+                          "created_at": "2025-07-29T11:16:07Z",
+                          "updated_at": "2025-07-29T11:16:07Z"
+                        },
+                        "created_at": "2026-01-13T09:31:10Z",
+                        "updated_at": "2026-01-13T09:31:10Z"
+                      },
+                      {
+                        "id": "2422",
+                        "token": "pp_a8a5ade3-0a4e-44b3-94f5-6a466cbe70f3",
+                        "role": "ROLE_CREDITOR",
+                        "payment_id": "pm_d5a6c0f6-95fa-49ca-8e5e-1f47871b4349",
+                        "bank_account_id": "acc_b75b0d60-0910-416b-9945-2da193f1a955",
+                        "bank_account": {
+                          "id": "203",
+                          "token": "acc_b75b0d60-0910-416b-9945-2da193f1a955",
+                          "vault_token": "",
+                          "title": "",
+                          "iban": "",
+                          "redacted_iban": "PK15SONE************1944",
+                          "hashed_iban": "qX9h5fd+oHfKAWMPYBz+65qJnYVpQVSaKvWvlbTztK4=",
+                          "servicer": "SONEPKKA",
+                          "bank": "",
+                          "created_at": "2026-01-06T09:26:42Z",
+                          "updated_at": "2026-01-06T09:26:42Z"
+                        },
+                        "created_at": "2026-01-13T09:31:10Z",
+                        "updated_at": "2026-01-13T09:31:10Z"
+                      }
+                    ],
+                    "qr_code": null,
+                    "aggregator_merchant": {
+                      "id": "105",
+                      "token": "am_27211e51-3e1e-4462-b0a5-138e62d265e6",
+                      "name": "Ali Aggre-Merch",
+                      "aggregator_id": "agg_2288490a-2176-4de5-b373-0ffb6f8e2e6e",
+                      "merchant_id": "mer_553dad9b-3984-4131-8842-84983e922351",
+                      "merchant_external_id": "sec_c2ecd5b5-9adb-4df6-b375-b191a6b3dec9",
+                      "bank_account_id": "acc_831f36c0-97d2-4bd2-ae36-e36025f48ef4",
+                      "enabled": true,
+                      "created_at": "2026-01-06T09:28:11Z",
+                      "updated_at": "2026-01-12T13:18:32Z"
+                    },
+                    "refunds": [],
+                    "settlement": null,
+                    "payment_authorization": null,
+                    "aggregator": {
+                      "id": "2",
+                      "token": "agg_2288490a-2176-4de5-b373-0ffb6f8e2e6e",
+                      "partner_id": "partner_ed4f0480-36c8-4a5a-8cd4-381bc4d83f2c",
+                      "bank_account_id": "acc_c03a57cb-a616-42a7-b1dc-de473217a558",
+                      "name": "DLocal",
+                      "is_active": true,
+                      "is_super": true,
+                      "vault_enabled": true,
+                      "partner": {
+                        "id": "1",
+                        "token": "partner_ed4f0480-36c8-4a5a-8cd4-381bc4d83f2c",
+                        "name": "SafePay Staging",
+                        "is_active": true,
+                        "bic": "SAFEPAYZ",
+                        "configs": [],
+                        "created_at": "2024-10-03T13:07:21Z",
+                        "updated_at": "2025-08-07T11:13:58Z"
+                      },
+                      "keys": [],
+                      "created_at": "2025-03-13T09:12:34Z",
+                      "updated_at": "2025-12-04T15:39:33Z"
+                    },
+                    "iso_order_reference": "",
+                    "metadata": {}
+                  }
+                }
     FindPaymentChargesResponse:
       description: This response contains the fee and tax breakdown of a payment
       headers:
@@ -6870,7 +7384,36 @@ components:
               - type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/Refund"
+                    type: object
+                    properties:
+                      refund:
+                        $ref: "#/components/schemas/Refund"
+          examples:
+            RefundCreated:
+              value:
+                {
+                  "api_version": "v1",
+                  "data": {
+                    "refund": {
+                      "id": "0",
+                      "token": "rfd_e24bc03d-acb7-4a58-99b3-8a6d87391e7c",
+                      "payment_id": "pm_55b306b8-2e94-446d-ae2c-ff157390e0a0",
+                      "amount": "18000",
+                      "type": "FULL_REFUND",
+                      "reason": "DuplicatePayment",
+                      "addtl_info": "Refund due to duplicate payment",
+                      "status": "R_INITIATED",
+                      "trace_reference": "dc503f10-adcc-4942-b8fb-7085124f3913",
+                      "msg_id": "K380ZZJUPRAVE9ZSE2J7NUVRC51S7ZQ0ESF",
+                      "return_id": "K380ZZJUPRAVE9ZSE2J7NUVRC51S7ZQ0ESF",
+                      "request_id": "0912acb0-d9ec-4100-a075-4de2e9738ccb",
+                      "msg_created_at": "2025-12-05 17:38:01.731",
+                      "settle_at": "2025-12-05T12:38:01.731287190Z",
+                      "created_at": "2025-12-05T12:38:01.731508683Z",
+                      "updated_at": "2025-12-05T12:38:01.731508913Z"
+                    }
+                  }
+                }
     ListRefundsResponse:
       description: This response contains a paginated list of refunds linked to a payment
       headers:
@@ -6889,14 +7432,79 @@ components:
                     type: object
                     properties:
                       count:
-                        type: integer
-                        example: 1
-                        description: Total number of refunds
-                      keys:
+                        type: string
+                        example: "4"
+                        description: Total number of refunds matching the filters.
+                      refunds:
                         type: array
                         description: List of refunds
                         items:
                           $ref: "#/components/schemas/Refund"
+          examples:
+            RefundsListing:
+              value:
+                {
+                  "api_version": "v1",
+                  "data": {
+                    "refunds": [
+                      {
+                        "id": "7",
+                        "token": "rfd_7e26f9be-f59d-4025-8e17-9fc398d16230",
+                        "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                        "amount": "10000",
+                        "type": "FULL_REFUND",
+                        "reason": "TechnicalProblem",
+                        "addtl_info": "Cancelation due to technical problem.",
+                        "status": "R_FAILED",
+                        "trace_reference": "1d20ea15-1837-48a4-9138-d44ff1fce502",
+                        "msg_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                        "return_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                        "request_id": "537535b6-14bd-4bf2-acdf-90ffc1d90214",
+                        "msg_created_at": "2025-05-20 16:31:54.",
+                        "settle_at": null,
+                        "created_at": "2025-05-20T11:31:55Z",
+                        "updated_at": "2025-05-20T11:32:13Z"
+                      },
+                      {
+                        "id": "5",
+                        "token": "rfd_07d09275-2a19-4a56-a40e-7f747955f49c",
+                        "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                        "amount": "10000",
+                        "type": "FULL_REFUND",
+                        "reason": "TechnicalProblem",
+                        "addtl_info": "Cancelation due to technical problem.",
+                        "status": "R_FAILED",
+                        "trace_reference": "2dffcf7e-3b1e-4163-9ac6-c39216e3cd76",
+                        "msg_id": "5422QK4IZXPLA80XGCKGT2A3VLKG0196MI5",
+                        "return_id": "5422QK4IZXPLA80XGCKGT2A3VLKG0196MI5",
+                        "request_id": "f9dd8840-9598-4e57-bb07-8b9e26efc900",
+                        "msg_created_at": "2025-05-20 16:28:27.",
+                        "settle_at": null,
+                        "created_at": "2025-05-20T11:28:28Z",
+                        "updated_at": "2025-05-20T11:28:29Z"
+                      },
+                      {
+                        "id": "3",
+                        "token": "rfd_a9c65049-930d-4101-ba96-297ccca0a651",
+                        "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                        "amount": "100",
+                        "type": "FULL_REFUND",
+                        "reason": "TechnicalProblem",
+                        "addtl_info": "Cancelation due to technical problem.",
+                        "status": "R_FAILED",
+                        "trace_reference": "2cbf6e72-a6f4-4d1c-96ae-a8a8a1df8dd5",
+                        "msg_id": "96D3EO0UHFSZIA3YSOGG8FFGGAH7MGCG14T",
+                        "return_id": "96D3EO0UHFSZIA3YSOGG8FFGGAH7MGCG14T",
+                        "request_id": "909438ee-b271-4051-973c-566c647c455a",
+                        "msg_created_at": "2025-05-20 16:27:02.",
+                        "settle_at": null,
+                        "created_at": "2025-05-20T11:27:03Z",
+                        "updated_at": "2025-05-20T11:27:04Z"
+                      }
+                    ],
+                    "count": "4"
+                  }
+                }
     FindRefundResponse:
       description: This response contains details of a refund
       headers:
@@ -6912,28 +7520,36 @@ components:
               - type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/Refund"
+                    type: object
+                    properties:
+                      refund:
+                        $ref: "#/components/schemas/Refund"
           examples:
             RefundFound:
               value:
-                api_version: v1
-                data:
-                  id: "1"
-                  token: "rfd_2dd0b5e5-ee12-4ff9-b76d-ef915ea496f3"
-                  payment_id: "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797"
-                  amount: "500"
-                  type: "FULL_REFUND"
-                  reason: "TechnicalProblem"
-                  addtl_info: "Cancelation due to technical problem."
-                  status: "R_FAILED"
-                  trace_reference: "f8cdffe4-cdf1-4f1a-a509-5c2fdfa95809"
-                  msg_id: "F3CJ6HG8UPVYPQBBN286T86Y988MUF95TXQ"
-                  return_id: "F3CJ6HG8UPVYPQBBN286T86Y988MUF95TXQ"
-                  request_id: "ad16c519-a18c-493c-a402-f3bf4cb7f3c1"
-                  msg_created_at: "2025-05-20 16:10:53."
-                  settle_at: null
-                  created_at: "2025-05-20T11:10:53Z"
-                  updated_at: "2025-05-20T11:10:54Z"
+                {
+                  "api_version": "v1",
+                  "data": {
+                    "refund": {
+                      "id": "7",
+                      "token": "rfd_7e26f9be-f59d-4025-8e17-9fc398d16230",
+                      "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                      "amount": "10000",
+                      "type": "FULL_REFUND",
+                      "reason": "TechnicalProblem",
+                      "addtl_info": "Cancelation due to technical problem.",
+                      "status": "R_FAILED",
+                      "trace_reference": "1d20ea15-1837-48a4-9138-d44ff1fce502",
+                      "msg_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                      "return_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                      "request_id": "537535b6-14bd-4bf2-acdf-90ffc1d90214",
+                      "msg_created_at": "2025-05-20 16:31:54.",
+                      "settle_at": null,
+                      "created_at": "2025-05-20T11:31:55Z",
+                      "updated_at": "2025-05-20T11:32:13Z"
+                    }
+                  }
+                }
     CreateQRCodeResponse:
       description: This response contains details of a QR Code
       headers:
