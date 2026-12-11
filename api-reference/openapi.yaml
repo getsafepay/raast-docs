@@ -7134,14 +7134,79 @@ components:
                     type: object
                     properties:
                       count:
-                        type: integer
-                        example: 1
-                        description: Total number of refunds
-                      keys:
+                        type: string
+                        example: "4"
+                        description: Total number of refunds matching the filters.
+                      refunds:
                         type: array
                         description: List of refunds
                         items:
                           $ref: "#/components/schemas/Refund"
+          examples:
+            RefundsListing:
+              value:
+                {
+                  "api_version": "v1",
+                  "data": {
+                    "refunds": [
+                      {
+                        "id": "7",
+                        "token": "rfd_7e26f9be-f59d-4025-8e17-9fc398d16230",
+                        "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                        "amount": "10000",
+                        "type": "FULL_REFUND",
+                        "reason": "TechnicalProblem",
+                        "addtl_info": "Cancelation due to technical problem.",
+                        "status": "R_FAILED",
+                        "trace_reference": "1d20ea15-1837-48a4-9138-d44ff1fce502",
+                        "msg_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                        "return_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                        "request_id": "537535b6-14bd-4bf2-acdf-90ffc1d90214",
+                        "msg_created_at": "2025-05-20 16:31:54.",
+                        "settle_at": null,
+                        "created_at": "2025-05-20T11:31:55Z",
+                        "updated_at": "2025-05-20T11:32:13Z"
+                      },
+                      {
+                        "id": "5",
+                        "token": "rfd_07d09275-2a19-4a56-a40e-7f747955f49c",
+                        "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                        "amount": "10000",
+                        "type": "FULL_REFUND",
+                        "reason": "TechnicalProblem",
+                        "addtl_info": "Cancelation due to technical problem.",
+                        "status": "R_FAILED",
+                        "trace_reference": "2dffcf7e-3b1e-4163-9ac6-c39216e3cd76",
+                        "msg_id": "5422QK4IZXPLA80XGCKGT2A3VLKG0196MI5",
+                        "return_id": "5422QK4IZXPLA80XGCKGT2A3VLKG0196MI5",
+                        "request_id": "f9dd8840-9598-4e57-bb07-8b9e26efc900",
+                        "msg_created_at": "2025-05-20 16:28:27.",
+                        "settle_at": null,
+                        "created_at": "2025-05-20T11:28:28Z",
+                        "updated_at": "2025-05-20T11:28:29Z"
+                      },
+                      {
+                        "id": "3",
+                        "token": "rfd_a9c65049-930d-4101-ba96-297ccca0a651",
+                        "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                        "amount": "100",
+                        "type": "FULL_REFUND",
+                        "reason": "TechnicalProblem",
+                        "addtl_info": "Cancelation due to technical problem.",
+                        "status": "R_FAILED",
+                        "trace_reference": "2cbf6e72-a6f4-4d1c-96ae-a8a8a1df8dd5",
+                        "msg_id": "96D3EO0UHFSZIA3YSOGG8FFGGAH7MGCG14T",
+                        "return_id": "96D3EO0UHFSZIA3YSOGG8FFGGAH7MGCG14T",
+                        "request_id": "909438ee-b271-4051-973c-566c647c455a",
+                        "msg_created_at": "2025-05-20 16:27:02.",
+                        "settle_at": null,
+                        "created_at": "2025-05-20T11:27:03Z",
+                        "updated_at": "2025-05-20T11:27:04Z"
+                      }
+                    ],
+                    "count": "4"
+                  }
+                }
     FindRefundResponse:
       description: This response contains details of a refund
       headers:
@@ -7157,28 +7222,36 @@ components:
               - type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/Refund"
+                    type: object
+                    properties:
+                      refund:
+                        $ref: "#/components/schemas/Refund"
           examples:
             RefundFound:
               value:
-                api_version: v1
-                data:
-                  id: "1"
-                  token: "rfd_2dd0b5e5-ee12-4ff9-b76d-ef915ea496f3"
-                  payment_id: "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797"
-                  amount: "500"
-                  type: "FULL_REFUND"
-                  reason: "TechnicalProblem"
-                  addtl_info: "Cancelation due to technical problem."
-                  status: "R_FAILED"
-                  trace_reference: "f8cdffe4-cdf1-4f1a-a509-5c2fdfa95809"
-                  msg_id: "F3CJ6HG8UPVYPQBBN286T86Y988MUF95TXQ"
-                  return_id: "F3CJ6HG8UPVYPQBBN286T86Y988MUF95TXQ"
-                  request_id: "ad16c519-a18c-493c-a402-f3bf4cb7f3c1"
-                  msg_created_at: "2025-05-20 16:10:53."
-                  settle_at: null
-                  created_at: "2025-05-20T11:10:53Z"
-                  updated_at: "2025-05-20T11:10:54Z"
+                {
+                  "api_version": "v1",
+                  "data": {
+                    "refund": {
+                      "id": "7",
+                      "token": "rfd_7e26f9be-f59d-4025-8e17-9fc398d16230",
+                      "payment_id": "pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797",
+                      "amount": "10000",
+                      "type": "FULL_REFUND",
+                      "reason": "TechnicalProblem",
+                      "addtl_info": "Cancelation due to technical problem.",
+                      "status": "R_FAILED",
+                      "trace_reference": "1d20ea15-1837-48a4-9138-d44ff1fce502",
+                      "msg_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                      "return_id": "WCZATWKC3N62296GSF5VA99RNGDERZ4I9ER",
+                      "request_id": "537535b6-14bd-4bf2-acdf-90ffc1d90214",
+                      "msg_created_at": "2025-05-20 16:31:54.",
+                      "settle_at": null,
+                      "created_at": "2025-05-20T11:31:55Z",
+                      "updated_at": "2025-05-20T11:32:13Z"
+                    }
+                  }
+                }
     CreateQRCodeResponse:
       description: This response contains details of a QR Code
       headers:
