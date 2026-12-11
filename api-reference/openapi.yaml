@@ -5247,23 +5247,28 @@ components:
                 example: "9af69842-3011-4d6b-98d0-c3de1caa96d3"
               payment_id:
                 type: string
+                description: Token of the payment to refund.
+                example: pm_54b6bcee-aa58-454d-aed9-ce97d6bdd797
               amount:
                 type: integer
+                minimum: 1
+                description: Amount to refund, in paisa (PKR). Must be at least 1.
+                example: 500
               reason:
                 type: string
+                description: Reason for the refund. Defaults to `TechnicalProblem` when omitted.
+                default: TechnicalProblem
                 enum:
                   - TechnicalProblem
                   - DuplicatePayment
               addtl_info:
                 type: string
-              debitor_iban:
-                type: string
+                maxLength: 4000
+                description: Optional free-text information about the refund.
             required:
               - request_id
               - payment_id
               - amount
-              - reason
-              - debitor_iban
           examples:
             Create Refund:
               value:
@@ -5272,7 +5277,6 @@ components:
                 amount: 500
                 reason: TechnicalProblem
                 addtl_info: ""
-                debitor_iban: PK12ALFH0031001006540005
     CreateQRCode:
       description: Request to create a dynamic or static QR code
       content:
