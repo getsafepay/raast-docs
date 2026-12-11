@@ -23,7 +23,7 @@ Use this recipe to push funds to beneficiaries such as drivers, vendors, or part
     Send `POST /v1/aggregators/{{aggregator_id}}/payout` with a unique `request_id`, the payout `amount` (string, in PKR), and the beneficiary `creditor_iban`.
   </Step>
   <Step title="Track completion">
-    Listen for webhook notifications or poll `GET /v1/aggregators/{{aggregator_id}}/payments` to confirm settlement and update ledgers.
+    Listen for webhook notifications or poll `GET /v2/aggregators/{{aggregator_id}}/payments` to confirm settlement and update ledgers.
   </Step>
 </Steps>
 

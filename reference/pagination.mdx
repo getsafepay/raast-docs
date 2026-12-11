@@ -23,7 +23,7 @@ Most Safepay list endpoints use `limit` and `offset` query parameters. Many resp
 <CodeGroup>
 
 ```bash cURL
-curl --request GET "{{base_url}}/v1/aggregators/{{aggregator_id}}/payments?limit=10&offset=0" \
+curl --request GET "{{base_url}}/v2/aggregators/{{aggregator_id}}/payments?limit=10&offset=0" \
   --header "X-SFPY-AGGREGATOR-SECRET-KEY: {{secret_key}}"
 ```
 
@@ -33,7 +33,7 @@ const aggregatorId = '{{aggregator_id}}';
 const secretKey = '{{secret_key}}';
 
 const res = await fetch(
-  `${baseUrl}/v1/aggregators/${aggregatorId}/payments?limit=10&offset=0`,
+  `${baseUrl}/v2/aggregators/${aggregatorId}/payments?limit=10&offset=0`,
   {
     headers: {
       'X-SFPY-AGGREGATOR-SECRET-KEY': secretKey,

@@ -252,8 +252,10 @@ paths:
     get:
       tags:
         - Payments
-      summary: List Payments
-      description: Filter payments using the supported query parameters.
+      summary: List Payments (v1, deprecated)
+      deprecated: true
+      description: |-
+        **Deprecated.** This endpoint is no longer served. Use [List Payments (v2)](/api-reference#get-/v2/aggregators/-raast-aggregator-id-/payments), which takes the same path under `/v2` and the same query parameters.
       security:
         - apiKey: []
       parameters:
@@ -404,8 +406,188 @@ paths:
     get:
       tags:
         - Payments
-      summary: Find Payment
-      description: Explore a payment in detail.
+      summary: Find Payment (v1, deprecated)
+      deprecated: true
+      description: |-
+        **Deprecated.** This endpoint is no longer served. Use [Find Payment (v2)](/api-reference#get-/v2/aggregators/-raast-aggregator-id-/payments/-payment-id-), which takes the same path under `/v2`.
+      security:
+        - apiKey: []
+      responses:
+        "200":
+          $ref: "#/components/responses/FindPaymentResponse"
+
+  /v2/aggregators/{raast-aggregator-id}/payments:
+    parameters:
+      - $ref: "#/components/parameters/AggregatorIdParam"
+    get:
+      tags:
+        - Payments
+      summary: List Payments (v2)
+      description: |-
+        Filter payments using the supported query parameters. Replaces the v1 list: the path and filters are the same, only the `/v2` prefix differs.
+
+        Results are served from a search index, so a payment can take a few seconds to appear after it is created. Page with `limit` and `offset`, or, for result sets deeper than 10,000 payments, pass the `next_cursor_token` from each response back as `cursor_token`.
+      security:
+        - apiKey: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of payments to return in the result set.
+          example: 10
+          schema:
+            type: string
+        - name: offset
+          in: query
+          required: false
+          description: Number of payments to skip before starting the result set.
+          example: 0
+          schema:
+            type: string
+        - name: aggregator_merchant_id
+          in: query
+          required: false
+          description: Filter by Safepay aggregator merchant identifier.
+          example: am_1234567890
+          schema:
+            type: string
+        - name: order_id
+          in: query
+          required: false
+          description: Filter by the merchant supplied order identifier.
+          example: O_12345
+          schema:
+            type: string
+        - name: request_id
+          in: query
+          required: false
+          description: Filter by the client generated idempotent request identifier.
+          example: mMqCEa7Vajgtuu1VSXz4k8ri4R3
+          schema:
+            type: string
+        - name: trace_reference
+          in: query
+          required: false
+          description: Filter by the trace reference assigned during processing.
+          example: bADGhCLmi8f7j9FeRDe3IuyQjCzlM34eZsGS1
+          schema:
+            type: string
+        - name: msg_id
+          in: query
+          required: false
+          description: Filter by the Raast network message identifier.
+          example: dmNP1FtMPEQEjvFRJSMZI1VpWohKubU8yV6o2
+          schema:
+            type: string
+        - name: pmt_inf_id
+          in: query
+          required: false
+          description: Filter by the payment information identifier from the Raast message.
+          example: sTvT4lBvWPHWXw7Y44msStMB
+          schema:
+            type: string
+        - name: uetr
+          in: query
+          required: false
+          description: Filter by the Unique End-to-end Transaction Reference (UETR).
+          example: ee942c2e9854960d
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: Filter by the payment status.
+          example: P_RECEIVED
+          schema:
+            type: string
+            enum:
+              - P_INITIATED
+              - P_RECEIVED
+              - P_CANCELLED
+              - P_REJECTED
+              - P_FAILED
+              - P_AUTHORIZED
+              - P_REVERSED
+              - P_CAPTURED
+              - P_SETTLED
+              - P_PARTIALLY_REFUNDED
+              - P_REFUNDED
+        - name: type
+          in: query
+          required: false
+          description: Filter by the payment type.
+          example: RTP_LATER
+          schema:
+            type: string
+            enum:
+              - RTP_NOW
+              - RTP_LATER
+              - STATIC_QR
+              - DYNAMIC_QR
+        - name: payment_id
+          in: query
+          required: false
+          description: Filter by the payment identifier.
+          example: pm_2288490a-2176-4de5-b373-0ffb6f8e2e6e
+          schema:
+            type: string
+        - name: qr_code_id
+          in: query
+          required: false
+          description: Filter by the QR code identifier associated with the payment.
+          example: qr_503d916b-9ad5-44aa-8d41-1ad656882f7f
+          schema:
+            type: string
+        - name: end_to_end_id
+          in: query
+          required: false
+          description: Filter by the end-to-end identifier recorded for the payment.
+          example: E2E-09771234
+          schema:
+            type: string
+        - name: instr_id
+          in: query
+          required: false
+          description: Filter by the instruction identifier from the Raast message payload.
+          example: INSTR-88921
+          schema:
+            type: string
+        - name: start_date
+          in: query
+          required: false
+          description: Filter payments created on or after this date (UNIX timestamp).
+          example: 1735689600
+          schema:
+            type: integer
+        - name: end_date
+          in: query
+          required: false
+          description: Filter payments created on or before this date (UNIX timestamp).
+          example: 1767225600
+          schema:
+            type: integer
+        - name: cursor_token
+          in: query
+          required: false
+          description: Opaque page token. Pass the `next_cursor_token` from the previous response to fetch the next page; `offset` is ignored when this is set.
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/ListPaymentsV2Response"
+
+  /v2/aggregators/{raast-aggregator-id}/payments/{payment-id}:
+    parameters:
+      - $ref: "#/components/parameters/AggregatorIdParam"
+      - $ref: "#/components/parameters/PaymentIdParam"
+    get:
+      tags:
+        - Payments
+      summary: Find Payment (v2)
+      description: |-
+        Explore a payment in detail. Replaces the v1 read: the path is the same, only the `/v2` prefix differs.
+
+        Served from the same search index as List Payments (v2), so a payment created a few seconds ago can return not found until it is indexed.
       security:
         - apiKey: []
       responses:
@@ -6721,6 +6903,65 @@ components:
                       created_at: "2025-06-26T11:21:23Z"
                       updated_at: "2025-06-26T11:21:23Z"
                   count: "605"
+    ListPaymentsV2Response:
+      description: Paginated list of payments, served from the search index
+      headers:
+        Content-Length:
+          $ref: "#/components/headers/ContentLengthHeader"
+        Date:
+          $ref: "#/components/headers/DateHeader"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/StandardResponse"
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    description: Paginated payment collection payload.
+                    properties:
+                      count:
+                        type: string
+                        example: "605"
+                        description: Number of payments matching the supplied filters. Exact up to 10,000; above that it is a lower bound and `count_is_lower_bound` is true.
+                      count_is_lower_bound:
+                        type: boolean
+                        example: false
+                        description: True when `count` is a lower bound rather than the exact total.
+                      next_cursor_token:
+                        type: string
+                        example: WzE3NTA5MzU1MzUwMDAsInBtX2YzN2ExMGRkIl0
+                        description: Pass back as `cursor_token` to fetch the next page. Empty when there are no more payments.
+                      payments:
+                        type: array
+                        description: List of payments matching the supplied filters.
+                        items:
+                          $ref: "#/components/schemas/Payment"
+          examples:
+            PaymentsListing:
+              value:
+                api_version: v2
+                data:
+                  payments:
+                    - id: "644"
+                      token: pm_f37a10dd-c530-4d86-8483-be473e820578
+                      aggregator_merchant_id: am_749fe6ce-91f9-4f6a-9df2-ec6ae9f75a30
+                      order_id: has_3320
+                      type: DYNAMIC_QR
+                      amount: "250"
+                      status: P_REJECTED
+                      uetr: e3391812-f9f5-4feb-bd6d-60698e9b662f
+                      trace_reference: ce08b498-376c-41dd-b32b-f814441c4507
+                      msg_id: FE0PMU5HHKKPF4S7PLR20M8HKBYI57WAUV5
+                      pmt_inf_id: 9545TGYRG0F6DCQEF2ZH7UCOCU57FUNYDL9
+                      request_id: 6a049190-3595-47cb-8603-7e310c3adb15
+                      expires_at: "2025-06-27T06:47:34Z"
+                      created_at: "2025-06-27T06:45:35Z"
+                      updated_at: "2025-06-27T06:48:33Z"
+                  count: "605"
+                  count_is_lower_bound: false
+                  next_cursor_token: WzE3NTA5MzU1MzUwMDAsInBtX2YzN2ExMGRkIl0
     FindPaymentResponse:
       description: This response contains details of a payment
       headers:
