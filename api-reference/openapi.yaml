@@ -6909,10 +6909,9 @@ components:
                   count: "605"
     ListPaymentsV2Response:
       description: >-
-        Paginated list of payments, served from the search index. Payments are
-        returned without sensitive data: `aggregator_merchant.raast_merchant` is
-        left out, and `payment_parties[].bank_account.title` and `vault_token`
-        are empty (use `redacted_iban`).
+        Paginated list of payments. Unlike v1, `aggregator_merchant.raast_merchant`
+        is not returned, and `payment_parties[].bank_account.title` and `vault_token`
+        are empty.
       headers:
         Content-Length:
           $ref: "#/components/headers/ContentLengthHeader"
@@ -7194,10 +7193,8 @@ components:
                   settlement: null
     FindPaymentV2Response:
       description: >-
-        Details of a payment, served from the search index. Sensitive data is
-        left out: `aggregator_merchant.raast_merchant` is not returned, and
-        `payment_parties[].bank_account.title` and `vault_token` are empty (use
-        `redacted_iban`).
+        Details of a payment. Unlike v1, `aggregator_merchant.raast_merchant` is not
+        returned, and `payment_parties[].bank_account.title` and `vault_token` are empty.
       headers:
         Content-Length:
           $ref: "#/components/headers/ContentLengthHeader"
