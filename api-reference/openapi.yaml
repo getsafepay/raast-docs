@@ -1645,6 +1645,7 @@ paths:
         Creates a batch and sends its transactions right away. **This moves real money.**
 
         - Up to 100 transactions. `amount` is in paisa, at least `100` (Rs 1).
+        - Transactions are paid only from your NayaPay Expense account. Move money there from Revenue in your NayaPay dashboard first. A transaction Expense can't cover fails with `failure_reason` `not enough balance in the paying account (NP_6017)`.
         - Every account is checked first. A transaction with a bad account or field is saved as `FAILED` with a `failure_reason`, and the rest are still sent.
         - `client_generated_id` is your idempotency key. Send the same body again and you get the same batch back. Nothing is paid twice.
         - A large batch can take up to 3 minutes. If the call times out, send the same body again.
@@ -4507,7 +4508,7 @@ components:
               description: Not paid, including transactions that failed our checks.
               example: "0"
         financial_stats:
-          description: Totals from NayaPay. `null` until NayaPay reports them.
+          description: Totals from NayaPay. Use only `overall_stats`. The successful fields in the channel stats aren't filled in yet. `null` until NayaPay reports them.
           anyOf:
             - $ref: "#/components/schemas/PayoutFinancialStats"
             - type: "null"

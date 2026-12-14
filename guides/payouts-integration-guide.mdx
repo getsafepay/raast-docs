@@ -14,7 +14,14 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 
    Share them with Safepay securely. We store them encrypted and onboard you as a merchant, and then you can use this API.
 
-2. **Add funds.** Your NayaPay business account is a bank account. Add money through the settlement of payments you collect with Safepay, or by transfer from another account. Then you can pay it out to your recipients.
+2. **Fund your Expense account.** Your NayaPay business account is split in two:
+   - **Revenue** receives money. Your IBAN belongs to Revenue, so settlements from Safepay and transfers from other accounts land here.
+   - **Expense** pays. Payouts leave only from Expense.
+
+   To fund payouts, log in to your NayaPay dashboard and move money from Revenue to Expense. The move stays "Under Review" until every admin on your NayaPay account approves it. Only then does Expense show the new balance.
+
+   If Expense runs short, each transaction it can't cover fails with `failure_reason` `not enough balance in the paying account (NP_6017)`. The rest are still paid. This split protects the money in Revenue: only what you move to Expense can be paid out.
+
 3. **Payouts are one-way.** Money only goes out from your own NayaPay business account, the one you connected. We can't move money out of anyone else's account.
 
 ## Before you start
