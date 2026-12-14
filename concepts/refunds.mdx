@@ -22,8 +22,7 @@ curl --request POST "{{base_url}}/v1/aggregators/{{aggregator_id}}/refunds" \
     "payment_id": "{{payment_token}}",
     "amount": 500,
     "reason": "DuplicatePayment",
-    "addtl_info": "Duplicate charge on invoice INV-1024",
-    "debitor_iban": "PK12ALFH0031001006540005"
+    "addtl_info": "Duplicate charge on invoice INV-1024"
   }'
 ```
 
@@ -44,7 +43,6 @@ const res = await fetch(`${baseUrl}/v1/aggregators/${aggregatorId}/refunds`, {
     amount: 500,
     reason: 'DuplicatePayment',
     addtl_info: 'Duplicate charge on invoice INV-1024',
-    debitor_iban: 'PK12ALFH0031001006540005',
   }),
 });
 
@@ -66,8 +64,7 @@ console.log('Refund token', payload.data.token);
 | `request_id` | string | Yes | UUID v4 to guarantee idempotency (exactly 36 characters with hyphens). |
 | `payment_id` | string | Yes | Token from the original payment response. |
 | `amount` | integer | Yes | Amount in paisa; cannot exceed the settled payment amount. |
-| `reason` | string | Yes | One of `TechnicalProblem` or `DuplicatePayment`. |
-| `debitor_iban` | string | Yes | IBAN that received the original payment. |
+| `reason` | string | Optional | One of `TechnicalProblem` or `DuplicatePayment`. Defaults to `TechnicalProblem`. |
 | `addtl_info` | string | Optional | Free-form text for audit logs. |
 
 ### Statuses
