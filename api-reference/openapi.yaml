@@ -255,7 +255,7 @@ paths:
       summary: List Payments (v1, deprecated)
       deprecated: true
       description: |-
-        **Deprecated.** This endpoint is no longer served. Use [List Payments (v2)](/api-reference#get-/v2/aggregators/-raast-aggregator-id-/payments), which takes the same path under `/v2` and the same query parameters.
+        **Deprecated.** This endpoint is no longer served. Use [List Payments (v2)](/api-reference/payments/list-payments-v2), which takes the same path under `/v2` and the same query parameters.
       security:
         - apiKey: []
       parameters:
@@ -409,7 +409,7 @@ paths:
       summary: Find Payment (v1, deprecated)
       deprecated: true
       description: |-
-        **Deprecated.** This endpoint is no longer served. Use [Find Payment (v2)](/api-reference#get-/v2/aggregators/-raast-aggregator-id-/payments/-payment-id-), which takes the same path under `/v2`.
+        **Deprecated.** This endpoint is no longer served. Use [Find Payment (v2)](/api-reference/payments/find-payment-v2), which takes the same path under `/v2`.
       security:
         - apiKey: []
       responses:
