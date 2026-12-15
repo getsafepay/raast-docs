@@ -39,8 +39,11 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 | List Batches      | `GET /client/v1/nayapay/batches`                         |
 | Get Batch         | `GET /client/v1/nayapay/batches/{batch_id}`              |
 | List Transactions | `GET /client/v1/nayapay/batches/{batch_id}/transactions` |
+| Get Merchant      | `GET /client/v1/nayapay/merchants/me`                    |
 
 `{batch_id}` is your batch's `client_generated_id`.
+
+Get Merchant checks your account is set up: it returns your enrollment, or `403` if you aren't enrolled.
 
 ## Authentication
 
@@ -120,7 +123,7 @@ Where the error message is:
 | Endpoint                                                      | Error body                                                                 |
 | ------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | Title Fetch, Execute Batch                                    | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}`   |
-| List Batches, Get Batch, List Transactions                    | `{"error": "<message>", "details": null}`                                  |
+| List Batches, Get Batch, List Transactions, Get Merchant      | `{"error": "<message>", "details": null}`                                  |
 | Any endpoint, when the secret key is missing or wrong (`401`) | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
 
 ## Good to know
