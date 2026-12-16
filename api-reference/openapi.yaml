@@ -2255,6 +2255,42 @@ paths:
           $ref: "#/components/responses/PayoutReadForbidden"
         "404":
           $ref: "#/components/responses/PayoutBatchNotFound"
+
+  /client/v1/nayapay/merchants/me:
+    servers:
+      - url: https://api.getsafepay.com
+    get:
+      tags:
+        - Payouts
+      summary: Get Merchant
+      operationId: getMerchant
+      description: Your payouts enrollment, to check that your account is set up. Nothing is sent to NayaPay.
+      security:
+        - merchantSecretKey: []
+      responses:
+        "200":
+          description: Your enrollment.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      merchant:
+                        $ref: "#/components/schemas/PayoutMerchant"
+              example:
+                data:
+                  merchant:
+                    merchant_token: merch_8f3a2c1e-5b7d-4e9a-a1c4-0d2b6e7f9a31
+                    name: Acme
+                    status: active
+                    created_at: "2026-11-20T04:30:00Z"
+        "401":
+          $ref: "#/components/responses/PayoutAuthError"
+        "403":
+          $ref: "#/components/responses/PayoutReadForbidden"
 components:
   securitySchemes:
     apiKey:
@@ -4687,6 +4723,21 @@ components:
       items:
         type: string
 
+    PayoutMerchant:
+      type: object
+      properties:
+        merchant_token:
+          type: string
+          description: Our id for your payouts enrollment.
+        name:
+          type: string
+        status:
+          type: string
+          description: "`active`, `suspended` or `disabled`. Treat any other value as not active."
+        created_at:
+          type: string
+          description: When you were enrolled, RFC3339 in UTC.
+
     PayoutBatch:
       type: object
       properties:
@@ -4904,7 +4955,7 @@ components:
 
     PayoutReadError:
       type: object
-      description: Error body for List Batches, Get Batch and List Transactions.
+      description: Error body for List Batches, Get Batch, List Transactions and Get Merchant.
       properties:
         error:
           type: string
