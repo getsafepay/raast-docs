@@ -2291,6 +2291,34 @@ paths:
           $ref: "#/components/responses/PayoutAuthError"
         "403":
           $ref: "#/components/responses/PayoutReadForbidden"
+  /client/v1/nayapay/balance:
+    servers:
+      - url: https://api.getsafepay.com
+    get:
+      tags:
+        - Payouts
+      summary: Check Balance
+      operationId: checkBalance
+      description: Your payout balance, the money a batch is paid from. It is read from NayaPay on every call, and it is not your whole NayaPay balance. A batch that costs more than this fails with insufficient funds.
+      security:
+        - merchantSecretKey: []
+      responses:
+        "200":
+          description: Your payout balance.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PayoutBalance"
+              example:
+                data:
+                  payout_balance: "561749"
+        "401":
+          $ref: "#/components/responses/PayoutAuthError"
+        "403":
+          $ref: "#/components/responses/PayoutReadForbidden"
 components:
   securitySchemes:
     apiKey:
@@ -4738,6 +4766,13 @@ components:
           type: string
           description: When you were enrolled, RFC3339 in UTC.
 
+    PayoutBalance:
+      type: object
+      properties:
+        payout_balance:
+          type: string
+          description: Your payout balance in paisa, as a string of digits. `"561749"` is Rs 5,617.49. It is the balance of your NayaPay Expense account, which is where payouts are paid from. Money still in your Revenue account is not included until you move it.
+
     PayoutBatch:
       type: object
       properties:
@@ -4955,7 +4990,7 @@ components:
 
     PayoutReadError:
       type: object
-      description: Error body for List Batches, Get Batch, List Transactions and Get Merchant.
+      description: Error body for List Batches, Get Batch, List Transactions, Get Merchant and Check Balance.
       properties:
         error:
           type: string
