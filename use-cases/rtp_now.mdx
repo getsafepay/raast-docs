@@ -53,7 +53,7 @@ Use this recipe to collect funds instantly. Submit a Request To Pay payload with
   Must be `RTP_NOW` for immediate Request To Pay flows.
 </ParamField>
 <ParamField path="expiry_in_minutes" type="integer">
-  Required for RTP Now payments. Valid range 1-180 minutes.
+  Optional expiry window in minutes. Valid range 1-180; defaults to 150 when omitted. Values outside the range are rejected with `400 Bad Request`.
 </ParamField>
 <ParamField path="debitor_iban" type="string">
   Provide when charging a known IBAN. At least one of `debitor_iban`, `debitor_raast_id`, or `debitor_vault_token` must be supplied.

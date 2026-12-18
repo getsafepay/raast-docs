@@ -2893,12 +2893,12 @@ components:
             - RTP_LATER
         expiry_in_minutes:
           type: integer
-          description: Minutes until the RTP NOW request expires; must be between 1 and 180.
+          description: Optional. Minutes until the RTP NOW request expires; must be between 1 and 180 and defaults to 150 when omitted.
           minimum: 1
           maximum: 180
         expiry_in_days:
           type: integer
-          description: Days until the RTP LATER request expires; must be between 1 and 40.
+          description: Optional. Days until the RTP LATER request expires; must be between 1 and 40 and defaults to 7 when omitted.
           minimum: 1
           maximum: 40
         metadata:
@@ -5388,7 +5388,9 @@ components:
                 description: Optional amount to embed in the QR code for dynamic payments
               expiry_in_minutes:
                 type: integer
-                description: Optional expiry window in minutes for dynamic QR codes; defaults to 180 when omitted
+                description: Optional expiry window in minutes for dynamic QR codes; must be between 1 and 180 and defaults to 180 when omitted
+                minimum: 1
+                maximum: 180
               metadata:
                 type: object
                 description: >

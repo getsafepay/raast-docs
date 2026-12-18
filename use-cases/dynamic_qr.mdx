@@ -36,6 +36,10 @@ Dynamic QR codes encode order-specific metadata so you can present a scannable R
   `request_id` must be a **UUID v4** (exactly 36 characters with hyphens), for example `550e8400-e29b-41d4-a716-446655440000`. Do not pad `order_id` or use arbitrary strings — those fail validation.
 </Callout>
 
+<Callout type="warning">
+  Raast caps the lifetime of a dynamic QR at **180 minutes**. Requests with `expiry_in_minutes` above 180 (or below 1) are rejected with `400 Bad Request` and no QR is created.
+</Callout>
+
 ## Dynamic QR
 
 <Tabs>
@@ -57,7 +61,7 @@ Dynamic QR codes encode order-specific metadata so you can present a scannable R
   Amount in paisa to embed in the QR; omit to let the payer choose the amount.
 </ParamField>
 <ParamField path="expiry_in_minutes" type="integer">
-  Optional expiry window (defaults to 180) after which the QR is invalid.
+  Optional expiry window in minutes after which the QR is invalid. Valid range 1-180; defaults to 180 when omitted. Values outside the range are rejected with `400 Bad Request`.
 </ParamField>
 <ParamField path="metadata" type="object">
   Optional string key/value pairs stored with the resulting payment (up to 20 pairs; keys up to 40 characters, values up to 500). Set `metadata.order_id` to the merchant's own order number to show it in the **Merchant Order ID** column of [settlement reports](/concepts/settlement-reports).

@@ -52,8 +52,8 @@ Use this flow when customers may approve hours or days after you submit the paym
 <ParamField path="type" type="string" required>
   Set to `RTP_LATER`.
 </ParamField>
-<ParamField path="expiry_in_days" type="integer" required>
-  Approval window in days (1-40).
+<ParamField path="expiry_in_days" type="integer">
+  Optional approval window in days. Valid range 1-40; defaults to 7 when omitted. Values above 40 are rejected with `400 Bad Request`.
 </ParamField>
 <ParamField path="debitor_raast_id" type="string">
   Provide when requesting via a Raast alias. One of the debtor identifiers must be supplied.
