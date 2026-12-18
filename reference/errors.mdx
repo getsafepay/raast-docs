@@ -73,6 +73,26 @@ curl --request GET "{{base_url}}/v1/aggregators/{{aggregator_id}}" \
 
 </CodeGroup>
 
+## Example: expiry out of range
+
+Raast limits how long a payment request can stay open: RTP Now and dynamic QR requests can last at most 180 minutes, and RTP Later requests at most 40 days. Requests outside these limits are rejected before they reach Raast.
+
+| Request | Field | Allowed range |
+| --- | --- | --- |
+| RTP Now | `expiry_in_minutes` | 1-180 |
+| RTP Later | `expiry_in_days` | 1-40 |
+| Dynamic QR | `expiry_in_minutes` | 1-180 |
+
+```json Error
+{
+  "api_version": "v1",
+  "error": {
+    "code": "error.bad_request",
+    "message": "validation error: expiry_in_minutes: value must be greater than or equal to 1 and less than or equal to 180"
+  }
+}
+```
+
 ## See also
 
 - [First API call](/overview/first-api-call)

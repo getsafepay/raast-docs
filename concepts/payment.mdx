@@ -22,8 +22,8 @@ Payments initiate a Request-to-Pay (RTP) against a customer's bank account. Each
 | `aggregator_merchant_identifier` | string | Yes | Token returned when you created the merchant. |
 | `order_id` | string | Yes | Merchant order reference. |
 | `type` | enum | Yes | `RTP_NOW` or `RTP_LATER`. |
-| `expiry_in_minutes` | integer | Required for RTP Now | Range 1-180 minutes. |
-| `expiry_in_days` | integer | Required for RTP Later | Range 1-40 days. |
+| `expiry_in_minutes` | integer | No | RTP Now only. Range 1-180 minutes; defaults to 150. Out-of-range values return `400`. |
+| `expiry_in_days` | integer | No | RTP Later only. Range 1-40 days; defaults to 7. Out-of-range values return `400`. |
 | `debitor_iban` | string | One of | Provide IBAN when you know the account. |
 | `debitor_raast_id` | string | One of | Provide Raast alias (for example, phone). |
 | `debitor_vault_token` | string | One of | Provide stored vault token. |
