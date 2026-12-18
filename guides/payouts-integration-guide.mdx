@@ -40,10 +40,13 @@ Send money from your NayaPay business account to any IBAN in Pakistan, up to 100
 | Get Batch         | `GET /client/v1/nayapay/batches/{batch_id}`              |
 | List Transactions | `GET /client/v1/nayapay/batches/{batch_id}/transactions` |
 | Get Merchant      | `GET /client/v1/nayapay/merchants/me`                    |
+| Check Balance     | `GET /client/v1/nayapay/balance`                         |
 
 `{batch_id}` is your batch's `client_generated_id`.
 
 Get Merchant checks your account is set up: it returns your enrollment, or `403` if you aren't enrolled.
+
+Check Balance returns your payout balance, the Expense account balance that payouts are paid from. It does not include money still in Revenue. Check it before you send a batch: a transaction that Expense can't cover fails with `NP_6017`.
 
 ## Authentication
 
@@ -120,16 +123,16 @@ For now, List Batches doesn't fetch the latest status. To get it, poll Get Batch
 
 Where the error message is:
 
-| Endpoint                                                      | Error body                                                                 |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Title Fetch, Execute Batch                                    | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}`   |
-| List Batches, Get Batch, List Transactions, Get Merchant      | `{"error": "<message>", "details": null}`                                  |
-| Any endpoint, when the secret key is missing or wrong (`401`) | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
+| Endpoint                                                                | Error body                                                                 |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Title Fetch, Execute Batch                                              | `{"data": null, "status": {"errors": ["<message>"], "message": "fail"}}`   |
+| List Batches, Get Batch, List Transactions, Get Merchant, Check Balance | `{"error": "<message>", "details": null}`                                  |
+| Any endpoint, when the secret key is missing or wrong (`401`)           | `{"status": {"errors": ["unauthorized", "<message>"], "message": "fail"}}` |
 
 ## Good to know
 
 - Every amount is in paisa: `150000` is Rs 1,500.
 - In Execute Batch, send amounts as numbers: `150000`.
-- List Transactions and Get Batch return amounts as strings of digits: `"150000"`. Get Batch's counts are strings too: `"3"`.
+- List Transactions, Get Batch and Check Balance return amounts as strings of digits: `"150000"`. Get Batch's counts are strings too: `"3"`.
 - To filter by several values, repeat the param: `?status=EXECUTED&status=FAILED`. Up to 10 values. On List Transactions, `status` takes one value.
 - `page_number` starts at 1. `page_size` defaults to 20, at most 100.
