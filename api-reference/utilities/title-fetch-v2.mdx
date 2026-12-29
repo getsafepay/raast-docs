@@ -2,7 +2,7 @@
 openapi: get /v1/aggregators/{raast-aggregator-id}/title-fetch/v2
 ---
 
-`bank_name` must match one of the supported snake_case identifiers below. Unknown or misspelled bank names return a validation error.
+`bank_name` must match one of the supported snake_case identifiers below. Unknown or misspelled bank names return a validation error. The same values apply to `debitor_account.bank_name` when you [create an RTP](/api-reference/payments/create-rtp).
 
 ### Supported `bank_name` values
 
@@ -50,7 +50,7 @@ openapi: get /v1/aggregators/{raast-aggregator-id}/title-fetch/v2
 | telenor_micro_finance_bank_limited | TMICFBPK |
 | uat_participant | UATPKKHH |
 | u_microfinance_bank_ltd | UMBLPKKA |
-| united_bank_limited | UNILPKKA |
+| united_bank_limited | UNILPKKARTG |
 | mobilink_micro_finance_bank_ltd | WMBLPKKA |
 | zarai_taraqiati_bank_ltd_karachi | ZTBLPKKA |
 | nayapay | NAYAPKKA |

@@ -11,7 +11,7 @@ Use this recipe to collect funds instantly. Submit a Request To Pay payload with
 
 - `{{aggregator_id}}` and `{{secret_key}}`
 - `aggregator_merchant_identifier` for the merchant collecting funds
-- Debtor IBAN or Raast ID
+- Debtor IBAN, Raast ID, or conventional account number and bank name
 
 ## Flow summary
 
@@ -56,13 +56,24 @@ Use this recipe to collect funds instantly. Submit a Request To Pay payload with
   Optional expiry window in minutes. Valid range 1-180; defaults to 150 when omitted. Values outside the range are rejected with `400 Bad Request`.
 </ParamField>
 <ParamField path="debitor_iban" type="string">
-  Provide when charging a known IBAN. At least one of `debitor_iban`, `debitor_raast_id`, or `debitor_vault_token` must be supplied.
+  Provide when charging a known IBAN. Exactly one of `debitor_iban`, `debitor_raast_id`, `debitor_vault_token`, or `debitor_account` must be supplied.
 </ParamField>
 <ParamField path="debitor_raast_id" type="string">
   Supply when requesting payment via a Raast alias (for example, phone number). One of the debtor identifiers is required.
 </ParamField>
 <ParamField path="debitor_vault_token" type="string">
   Reference to a stored payment method for repeat customers. One of the debtor identifiers is required.
+</ParamField>
+<ParamField path="debitor_account" type="object">
+  Supply when you have the debtor's conventional account number instead of an IBAN. Safepay resolves it to an IBAN before sending the request. One of the debtor identifiers is required.
+  <Expandable title="properties">
+    <ParamField path="account_number" type="string" required>
+      Conventional bank account number, up to 34 characters.
+    </ParamField>
+    <ParamField path="bank_name" type="string" required>
+      Snake_case bank identifier, for example `allied_bank_ltd`. Use a value from the [supported `bank_name` list](/api-reference/utilities/title-fetch-v2#supported-bank_name-values).
+    </ParamField>
+  </Expandable>
 </ParamField>
 <ParamField path="metadata" type="object">
   Optional string key/value pairs stored with the payment (up to 20 pairs; keys up to 40 characters, values up to 500). Set `metadata.order_id` to the merchant's own order number to show it in the **Merchant Order ID** column of [settlement reports](/concepts/settlement-reports).
@@ -137,6 +148,27 @@ console.log('Payment token', paymentPayload.data.token);
 ```
 
 </CodeGroup>
+
+### Request by account number
+
+To charge a conventional account number, replace the debtor identifier with `debitor_account`:
+
+```json
+{
+  "request_id": "{{request_id}}",
+  "amount": 94000,
+  "aggregator_merchant_identifier": "{{aggregator_merchant_identifier}}",
+  "order_id": "ORDER-RAAST-001",
+  "type": "RTP_NOW",
+  "expiry_in_minutes": 45,
+  "debitor_account": {
+    "account_number": "0010000222380013",
+    "bank_name": "allied_bank_ltd"
+  }
+}
+```
+
+An unknown `bank_name`, or an account whose bank does not return an IBAN, is rejected with `400 Bad Request` and no payment request is sent to the customer.
 
   </Tab>
   <Tab title="Sample Response">

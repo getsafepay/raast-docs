@@ -11,8 +11,8 @@ Safepay supports four Raast payment initiation modes. Each differs in how much y
 
 | Type | When to use | Need debtor info? | Need amount upfront? | Customer action window |
 | --- | --- | --- | --- | --- |
-| RTP Now | Instant disbursements (cashback, refunds, rewards). | Yes - provide IBAN or Raast ID. | Yes. | Minutes; customer acts immediately. |
-| RTP Later | Invoices with delayed approval. | Yes - provide IBAN or Raast ID. | Yes. | Hours or days; configurable expiry. |
+| RTP Now | Instant disbursements (cashback, refunds, rewards). | Yes - provide IBAN, Raast ID, or account number and bank name. | Yes. | Minutes; customer acts immediately. |
+| RTP Later | Invoices with delayed approval. | Yes - provide IBAN, Raast ID, or account number and bank name. | Yes. | Hours or days; configurable expiry. |
 | Dynamic QR | Point-of-sale or checkout flows with known amount. | No - Safepay shares payer details in the webhook. | Yes. | Customer scans and pays immediately. |
 | Static QR | Reusable QR displayed on signage or invoices. | No. | No - payer enters the amount. | Open-ended; multiple payments allowed. |
 
