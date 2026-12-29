@@ -27,8 +27,9 @@ Payments initiate a Request-to-Pay (RTP) against a customer's bank account. Each
 | `debitor_iban` | string | One of | Provide IBAN when you know the account. |
 | `debitor_raast_id` | string | One of | Provide Raast alias (for example, phone). |
 | `debitor_vault_token` | string | One of | Provide stored vault token. |
+| `debitor_account` | object | One of | Provide `account_number` and `bank_name` when you have a conventional account number instead of an IBAN. |
 
-<Callout type="tip">Validate the debtor's IBAN or alias with the [account validation utilities](/concepts/account-validation) before creating the payment.</Callout>
+<Callout type="tip">Validate the debtor's IBAN, account number, or alias with the [account validation utilities](/concepts/account-validation) before creating the payment.</Callout>
 
 ### Example request
 
@@ -98,6 +99,21 @@ console.log('Payment status', paymentPayload.data.status);
 ```
 
 </CodeGroup>
+
+### Paying from a conventional account number
+
+If the customer gives you an account number instead of an IBAN, send `debitor_account` as the debtor identifier:
+
+```json
+"debitor_account": {
+  "account_number": "0010000222380013",
+  "bank_name": "allied_bank_ltd"
+}
+```
+
+- Both fields are required. `bank_name` takes the same values as [Title Fetch V2](/api-reference/utilities/title-fetch-v2#supported-bank_name-values).
+- Safepay looks the account up and resolves it to an IBAN before sending the RTP, so you do not need to call title fetch first. Call it when you want the customer to confirm the account title.
+- An unknown `bank_name`, or an account whose bank does not return an IBAN, is rejected with `400 Bad Request`.
 
 ### Status lifecycle
 

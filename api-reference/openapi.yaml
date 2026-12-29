@@ -2954,6 +2954,44 @@ components:
           required:
             - debitor_vault_token
 
+    DebitorAccount:
+      type: object
+      description: Conventional (non-IBAN) bank account that identifies the debitor.
+      properties:
+        account_number:
+          type: string
+          description: Conventional bank account number of the debitor.
+          minLength: 1
+          maxLength: 34
+          example: "0010000222380013"
+        bank_name:
+          type: string
+          description: >-
+            Snake_case identifier of the debitor's bank (e.g. `allied_bank_ltd`).
+            Must match one of the supported values listed on
+            [Title Fetch V2](/api-reference/utilities/title-fetch-v2); unknown
+            bank names return `400 Bad Request`.
+          minLength: 1
+          maxLength: 100
+          example: allied_bank_ltd
+      required:
+        - account_number
+        - bank_name
+
+    CreateRtpWithAccountNumber:
+      allOf:
+        - $ref: "#/components/schemas/CreateRtpBase"
+        - type: object
+          properties:
+            debitor_account:
+              description: >-
+                Debitor's conventional account number and bank name. Safepay
+                resolves them to an IBAN before sending the RTP.
+              allOf:
+                - $ref: "#/components/schemas/DebitorAccount"
+          required:
+            - debitor_account
+
     Timestamp:
       type: string
       format: date-time
@@ -5214,6 +5252,7 @@ components:
               - $ref: "#/components/schemas/CreateRtpWithRaastId"
               - $ref: "#/components/schemas/CreateRtpWithIban"
               - $ref: "#/components/schemas/CreateRtpWithVaultToken"
+              - $ref: "#/components/schemas/CreateRtpWithAccountNumber"
           examples:
             Create RTP Now with Raast Alias:
               value:
@@ -5231,6 +5270,17 @@ components:
                 debitor_iban: PK89SCBL0000001234651601
                 aggregator_merchant_identifier: am_749fe6ce-91f9-4f6a-9df2-ec6ae9f75a30
                 order_id: order_now_iban
+                type: RTP_NOW
+                expiry_in_minutes: 45
+            Create RTP Now with Account Number:
+              value:
+                request_id: "b8f0a5de-2c64-4e0b-9d3f-6a1c7e52f4d9"
+                amount: 32000
+                debitor_account:
+                  account_number: "0010000222380013"
+                  bank_name: allied_bank_ltd
+                aggregator_merchant_identifier: am_749fe6ce-91f9-4f6a-9df2-ec6ae9f75a30
+                order_id: order_now_account_number
                 type: RTP_NOW
                 expiry_in_minutes: 45
             Create RTP Later with Vault Token:

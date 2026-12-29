@@ -93,6 +93,20 @@ Raast limits how long a payment request can stay open: RTP Now and dynamic QR re
 }
 ```
 
+## Example: unknown bank name
+
+Title Fetch V2 and RTP requests that use `debitor_account` reject a `bank_name` that is not in the [supported list](/api-reference/utilities/title-fetch-v2#supported-bank_name-values).
+
+```json Error
+{
+  "api_version": "v1",
+  "error": {
+    "code": "error.bad_request",
+    "message": "unknown bank name \"allied_bank\""
+  }
+}
+```
+
 ## See also
 
 - [First API call](/overview/first-api-call)
